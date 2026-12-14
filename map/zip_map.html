@@ -1,0 +1,278 @@
+<!doctype html>
+<!--
+  Inputs= geo_<metro>.geojson from 05_build_geometry.py, predictions.csv from 04_backtest.py
+  Predicted, actual and trend share one diverging scale centered on the metro 0.2 = 20 pts
+  Error is colored by size only
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which ZIPs Outran Their Metro?</title>
+<style>
+  body { margin: 0; color: #111; font: 14px sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #555; margin: 0 0 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 10px; }
+  .layout { display: flex; gap: 20px; align-items: flex-start; }
+  .map-card { flex: 1 1 auto; min-width: 0; }
+  .side { flex: 0 0 300px; }
+  .side h2 { font-size: 14px; margin: 0 0 6px; }
+  #map { display: block; width: 100%; height: auto; }
+  path.zip { stroke: #fff; stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+  path.zip:hover, path.zip.locked { stroke: #111; stroke-width: 1.8; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 8px; font-size: 12.5px; color: #444; }
+  .bar { width: 200px; height: 10px; border: 1px solid #ccc; }
+  .swatch { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
+  .note { color: #777; font-size: 12px; margin: 6px 0 0; }
+  .tip { position: fixed; pointer-events: none; display: none; background: #fff; border: 1px solid #999;
+         padding: 6px 8px; font-size: 12.5px; z-index: 5; }
+  .tip .row { display: flex; justify-content: space-between; gap: 12px; }
+  .tip .k, .muted { color: #666; }
+  .chart text { font-size: 11.5px; fill: #333; }
+  @media (max-width: 760px) { .layout { flex-direction: column; } .side { flex: 1 1 auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Which ZIPs outran their metro?</h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="controls">
+    <span>
+      Metro <select id="metro"></select>
+      &nbsp; Forecast year <select id="year"></select>
+    </span>
+    <span>
+      <label><input type="radio" name="layer" value="p" checked> Predicted</label>
+      <label><input type="radio" name="layer" value="a"> Actual</label>
+      <label><input type="radio" name="layer" value="e"> Error</label>
+      <label><input type="radio" name="layer" value="t"> Trend</label>
+    </span>
+  </div>
+
+  <div class="layout">
+    <div class="map-card">
+      <svg id="map" viewBox="0 0 900 700"></svg>
+      <div class="legend">
+        <span id="legL"></span><span class="bar" id="bar"></span><span id="legR"></span>
+        <span class="muted" id="legNote"></span>
+        <span><span class="swatch" style="background:#d6d5cf"></span>prediction not available</span>
+      </div>
+      <p class="note">Scroll to zoom, drag to pan, click a ZIP to lock the chart on it.</p>
+    </div>
+
+    <div class="side">
+      <h2>What drove the prediction</h2>
+      <div id="drvTitle" class="muted">Hover over a ZIP.</div>
+      <svg id="chart" class="chart" width="280" height="150"></svg>
+      <p class="note">Teal pushed the prediction up, brown pushed it down.</p>
+    </div>
+  </div>
+
+  <p class="note">Team 195, CSE 6242. Data: Zillow, Redfin, ACS, Census 2020 ZIP boundaries.</p>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const metros = ["Atlanta", "Chicago", "Austin"];
+const groups = ["momentum", "price_level", "market_activity", "people_housing", "change_5yr"];
+
+const data = {geo: {}, pred: {}, city: {}, groups: groups, years: []};
+
+const map_width = 900, map_height = 700;
+const no_pred_color = "#d6d5cf";
+const group_labels = {
+  momentum: "Momentum",
+  price_level: "Price level / affluence",
+  market_activity: "Market activity",
+  people_housing: "People & housing",
+  change_5yr: "5-year change"
+};
+// color scales made here with predicted, actual and trend share one diverging scale centered on "same as the metro"
+
+const color_max = 0.2;
+const growth_color = d3.scaleDiverging(d3.interpolateBrBG).domain([-color_max, 0, color_max]).clamp(true);
+const error_color = d3.scaleSequential(d3.interpolateReds).domain([0, color_max]).clamp(true);
+
+let metro = "Atlanta", year = 2019, layer = "p", locked = null;
+
+function fmt(value) {
+  return (value > 0 ? "+" : "") + (value * 100).toFixed(1) + " pts";
+}
+function currentPreds() {
+  return data.pred[metro + "|" + year];
+}
+
+
+// map
+const svg = d3.select("#map");
+const zoomLayer = svg.append("g");
+let paths;
+
+const zoom = d3.zoom().scaleExtent([1, 12]).on("zoom", function(event) {
+  zoomLayer.attr("transform", event.transform);
+});
+svg.call(zoom);
+
+function drawShapes() {
+  const geo = data.geo[metro];
+  const projection = d3.geoMercator().fitExtent([[10, 10], [map_width - 10, map_height - 10]], geo);
+  paths = zoomLayer.selectAll("path.zip").data(geo.features)
+    .join("path")
+    .attr("class", "zip")
+    .attr("d", d3.geoPath(projection))
+    .on("mousemove", function(event, d) { showTip(event, d.properties.zip); if (!locked) showChart(d.properties.zip); })
+    .on("mouseleave", function() { tip.style.display = "none"; if (!locked) showChart(null); })
+    .on("click", function(event, d) { toggleLock(d.properties.zip); });
+  svg.call(zoom.transform, d3.zoomIdentity);
+}
+
+function colorMap() {
+  const preds = currentPreds();
+  paths.attr("fill", function(d) {
+    const row = preds[d.properties.zip];
+    if (!row) { return no_pred_color; }
+    return layer === "e" ? error_color(Math.abs(row.e)) : growth_color(row[layer]);
+  });
+  paths.classed("locked", function(d) { return d.properties.zip === locked; });
+
+  let stops;
+  if (layer === "e") {
+    stops = d3.range(0, 1.01, 0.1).map(function(t) { return error_color(t * color_max); });
+    document.getElementById("legL").textContent = "Exactly right";
+    document.getElementById("legR").textContent = "Off by 20+ pts";
+    document.getElementById("legNote").textContent = "(either direction)";
+  } else {
+    stops = d3.range(0, 1.01, 0.1).map(function(t) { return growth_color(-color_max + t * 2 * color_max); });
+    document.getElementById("legL").textContent = "Lagged metro";
+    document.getElementById("legR").textContent = "Beat metro";
+    document.getElementById("legNote").textContent = "(by 20+ pts at the ends; middle = same as metro)";
+  }
+  document.getElementById("bar").style.background = "linear-gradient(90deg," + stops.join(",") + ")";
+  document.getElementById("sub").textContent =
+    metro + ", forecast made in December " + year + " for the next three years.";
+}
+
+// tooltip
+const tip = document.getElementById("tip");
+
+function tipRow(label, value) {
+  return '<div class="row"><span class="k">' + label + "</span><span>" + value + "</span></div>";
+}
+
+function showTip(event, zip) {
+  const row = currentPreds()[zip];
+  const nZips = Object.keys(currentPreds()).length;
+  let html = "<b>" + zip + "</b> <span class='k'>" + (data.city[zip] || "") + "</span>";
+  if (!row) {
+    html += "<div class='k'>Prediction not available (limited data)</div>";
+  } else {
+    html += tipRow("Predicted", fmt(row.p) + " vs metro (rank " + row.rp + " of " + nZips + ")");
+    html += tipRow("Actual", fmt(row.a) + " vs metro (rank " + row.ra + " of " + nZips + ")");
+  }
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  tip.style.left = (event.clientX + 14) + "px";
+  tip.style.top = (event.clientY + 14) + "px";
+}
+
+function toggleLock(zip) {
+  locked = (locked === zip) ? null : zip;
+  paths.classed("locked", function(d) { return d.properties.zip === locked; });
+  showChart(locked);
+}
+
+// side chart info
+// bars will show what drove predictions
+function showChart(zip) {
+  const row = zip ? currentPreds()[zip] : null;
+  const groups = data.groups;
+  const chart = d3.select("#chart");
+  chart.selectAll("*").remove();
+
+  let title;
+  if (row) {
+    title = zip + " " + (data.city[zip] || "") + ": predicted " + fmt(row.p);
+    if (locked) { title += " (locked)"; }
+  } else if (zip) {
+    title = zip + ": prediction not available.";
+  } else {
+    title = "Hover over a ZIP.";
+  }
+  document.getElementById("drvTitle").textContent = title;
+
+  if (!row) { return; }
+  const labelW = 128, w = 280, rowH = 26;
+  const maxAbs = d3.max(row.d.map(Math.abs));
+  const x = d3.scaleLinear().domain([-maxAbs, maxAbs]).range([labelW, w - 62]);
+  groups.forEach(function(group, i) {
+    const y = 6 + i * rowH;
+    const value = row.d[i];
+    chart.append("text").attr("x", 0).attr("y", y + 13).text(group_labels[group]);
+    chart.append("rect")
+      .attr("x", Math.min(x(0), x(value))).attr("y", y + 3)
+      .attr("width", Math.abs(x(value) - x(0))).attr("height", 14)
+      .attr("fill", value >= 0 ? "#35978f" : "#bf812d");
+    chart.append("text").attr("x", w).attr("y", y + 13).attr("text-anchor", "end").text(fmt(value));
+  });
+  chart.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 4).attr("y2", 6 + groups.length * rowH)
+    .attr("stroke", "#999");
+}
+
+
+function update(newShapes) {
+  if (newShapes) { drawShapes(); }
+  if (locked && !currentPreds()[locked]) { locked = null; }
+  colorMap();
+  showChart(locked);
+}
+
+document.getElementById("metro").addEventListener("change", function(e) { metro = e.target.value; locked = null; update(true); });
+document.getElementById("year").addEventListener("change", function(e) { year = +e.target.value; update(false); });
+document.querySelectorAll("input[name=layer]").forEach(function(input) {
+  input.addEventListener("change", function(e) { layer = e.target.value; update(false); });
+});
+
+//load data
+// ZIP outlines 
+Promise.all([
+  d3.json("geo_atlanta.geojson"),
+  d3.json("geo_chicago.geojson"),
+  d3.json("geo_austin.geojson"),
+  d3.csv("predictions.csv")
+]).then(function(files) {
+  // outlines and city names
+  metros.forEach(function(name, i) {
+    data.geo[name] = files[i];
+    files[i].features.forEach(function(f) { data.city[f.properties.zip] = f.properties.city; });
+  });
+
+  // predictions
+  const rows = files[3];
+  rows.forEach(function(row) {
+    const key = row.metro + "|" + row.cutoff;
+    if (!data.pred[key]) { data.pred[key] = {}; }
+    data.pred[key][row.zip] = {
+      p: +row.predicted, a: +row.actual, e: +row.error, t: +row.trend,
+      rp: +row.rank_predicted, ra: +row.rank_actual,
+      d: groups.map(function(group) { return +row["drv_" + group]; })
+    };
+  });
+  data.years = Array.from(new Set(rows.map(function(row) { return +row.cutoff; }))).sort(d3.ascending);
+
+  // dropdowns
+  d3.select("#metro").selectAll("option").data(metros).join("option")
+    .attr("value", function(d) { return d; }).text(function(d) { return d; });
+  d3.select("#year").selectAll("option").data(data.years).join("option")
+    .attr("value", function(d) { return d; }).text(function(d) { return d; });
+  document.getElementById("metro").value = metro;
+  document.getElementById("year").value = year;
+
+  update(true);
+});
+</script>
+</body>
+</html>

@@ -27,7 +27,7 @@
 <p class="crumb"><a href="index.html#projects">All projects</a></p>
 <h1>Do pistol rounds decide the map?</h1>
 <p class="case-what">A Counter-Strike question, answered with about 10,600 professional maps.</p>
-<p class="case-meta"><span class="tools">Python, PyMC, Bayesian statistics</span><a href="https://github.com/FosterCashe/cs-pistol-bayesian">View the code on GitHub</a></p>
+<div class="case-meta"><p class="chips"><span>Bayesian logistic regression</span><span>Prior sensitivity</span><span>PyMC</span></p><a href="https://github.com/FosterCashe/cs-pistol-bayesian">View the code on GitHub</a></div>
 <dl class="facts"><div><dt>Problem</dt><dd>Players believe the two pistol rounds matter far more than any other round. Better teams win more pistols and more maps, so the raw numbers can't separate the two.</dd></div><div><dt>Approach</dt><dd>Bayesian logistic regression on closely ranked teams only, controlling for rank difference and starting side. I fit it with informative priors, vague priors, and a standard regression to see whether the priors drove the answer.</dd></div></dl><figure class="fig"><svg class="fig-svg" viewBox="0 0 760 240" role="img" aria-label="Map win rate by pistol round outcome">
 <line x1="450.0" x2="450.0" y1="26" y2="210" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
 <text x="450.0" y="20.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">Even odds</text>

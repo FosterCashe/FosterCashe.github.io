@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which ZIP codes outrun their metro?, Foster Sicotte</title>
+<meta name="description" content="Predicting neighborhood home price growth in Atlanta, Chicago, and Austin, with an interactive map.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>Which ZIP codes outrun their metro?</h1>
+<p class="case-what">Predicting neighborhood home price growth in Atlanta, Chicago, and Austin, with an interactive map.</p>
+<div class="case-meta"><p class="chips"><span>Ridge and lasso</span><span>Random forest</span><span>Gradient boosting</span><span>SHAP</span><span>SQL</span><span>D3</span></p><a href="https://github.com/FosterCashe/Housing-Forecasting-">View the code on GitHub</a></div>
+<p class="lede">Home prices do not rise evenly inside a city. Over three years, one ZIP code can end up 10 to 15 points ahead of or behind its metro. We asked whether public data can tell you which ZIPs will pull ahead, and whether that beats simply assuming recent trends continue.</p>
+<div class="mapframe">
+  <iframe src="map/zip_map.html" title="Interactive map of ZIP code forecasts for Atlanta, Chicago, and Austin" loading="lazy"></iframe>
+  <p class="mapnote">This is the live map. Pick a metro and a forecast year, switch between predicted, actual, and error, and hover a ZIP to see what drove its prediction. <a href="map/zip_map.html">Open the map full screen</a> or <a href="https://youtu.be/Nt3uSuA3Jac">watch the demo video</a>.</p>
+</div>
+<dl class="facts"><div><dt>The finding</dt><dd>The models did not reliably beat simple guesses. Assuming every ZIP matches its metro had the lowest error in 14 of 21 forecasts. Ridge and lasso trained on just three price history features ranked ZIPs better than the same models with all 33 features.</dd></div><div><dt>Why it matters</dt><dd>Neighborhood forecasts get published without baselines or a track record. Testing every forecast only on what was knowable at the time, against two simple guesses, is what exposed how little the extra features added.</dd></div><div><dt>Team</dt><dd>A five-person project for the Data and Visual Analytics course at Georgia Tech. I worked across all of it: the data pipeline, the models, the map, and the user study.</dd></div></dl><h2 class="sub">Data</h2>
+<p>Three public sources joined on ZIP code: Zillow home values, Redfin market activity, and Census survey data. That gave 670 ZIPs across three metros, and 616 after dropping ZIPs under 2,000 people, where survey error is large. The modeling table has one row per ZIP per year from 2012 to 2023: 7,371 rows and 33 features.</p>
+<p>The whole table is built in one SQL file with DuckDB. This is the piece that defines what we predict:</p>
+<pre><code>-- Target: each ZIP&#x27;s 3-year growth minus its metro&#x27;s median 3-year growth
+CREATE OR REPLACE TABLE target AS
+WITH g AS (
+  SELECT zip, Metro, yr,
+         CASE WHEN lag(yr, 3) OVER (PARTITION BY zip ORDER BY yr) = yr - 3
+          THEN zhvi / lag(zhvi, 3) OVER (PARTITION BY zip ORDER BY yr) - 1 END AS zip_g3
+  FROM zhvi),
+m AS (SELECT Metro, yr, median(zip_g3) AS metro_g3
+      FROM g WHERE zip_g3 IS NOT NULL GROUP BY 1, 2)
+SELECT g.zip, g.Metro, g.yr - 3 AS cutoff_yr, g.yr AS outcome_yr,
+       zip_g3, metro_g3, zip_g3 - metro_g3 AS rel_growth
+FROM g JOIN m USING (Metro, yr) WHERE zip_g3 IS NOT NULL;</code></pre>
+<p><a href="https://github.com/FosterCashe/Housing-Forecasting-/blob/main/project6242-team195-main/pipeline/03_build_modeling_table.sql">Read the full SQL file on GitHub</a></p>
+<h2 class="sub">Did the models beat simple guesses?</h2>
+<p>Every December from 2016 to 2022, in each metro, four models made a three-year forecast using only data that existed at the time. That is 21 forecasts. Each was compared with two guesses: the last three years repeat (trend), and every ZIP matches its metro (zero).</p>
+<div class="tablewrap"><table><thead><tr><th>Approach</th><th>Atlanta rank corr.</th><th>Atlanta error</th><th>Chicago rank corr.</th><th>Chicago error</th><th>Austin rank corr.</th><th>Austin error</th></tr></thead><tbody><tr><td>Zero (same as metro)</td><td></td><td>8.2</td><td></td><td>7.8</td><td></td><td>4.9</td></tr><tr><td>Trend (last 3 years)</td><td>0.30</td><td>10.6</td><td>0.45</td><td>8.7</td><td>0.07</td><td>7.9</td></tr><tr><td>Ridge</td><td>0.23</td><td>9.8</td><td>0.55</td><td>6.9</td><td>0.01</td><td>7.4</td></tr><tr><td>Lasso</td><td>0.22</td><td>9.7</td><td>0.54</td><td>7.0</td><td>0.01</td><td>7.5</td></tr><tr><td>Random forest</td><td>0.24</td><td>9.3</td><td>0.53</td><td>7.0</td><td>0.00</td><td>7.0</td></tr><tr><td>Gradient boosting</td><td>0.24</td><td>9.6</td><td>0.54</td><td>6.9</td><td>0.00</td><td>7.1</td></tr><tr><td>Ridge, price only</td><td>0.42</td><td>8.5</td><td>0.57</td><td>6.7</td><td>-0.05</td><td>7.4</td></tr><tr><td>Lasso, price only</td><td>0.42</td><td>8.3</td><td>0.57</td><td>6.7</td><td>-0.05</td><td>7.4</td></tr></tbody></table></div><p class="tnote">Mean over forecast years 2016 to 2022. Rank correlation: higher is better. Error is mean absolute error in growth points: lower is better.</p>
+<figure class="fig"><img class="mid" src="images/housing-price-only.png" alt="Bar chart of mean rank correlation for four models, comparing all 33 features with 3 price features only. Ridge scores 0.26 against 0.32 and lasso 0.25 against 0.31. The trend baseline is 0.27." loading="lazy"><figcaption>With only price history, ridge and lasso were the only models to beat the trend baseline.</figcaption></figure><h2 class="sub">Accuracy fell every year</h2>
+<p>Averaged over the four models, rank correlation was 0.62 in 2016, 0.28 in 2019, and negative 0.09 in 2022. In 2022, the ZIPs that had been outpacing their metro fell behind it, which matches research showing momentum reverses around year three. Austin, the least stable of the three, ranked worse than chance from 2018 to 2020.</p>
+<figure class="fig"><img class="wide" src="images/housing-rank-by-year.png" alt="Three line charts of rank correlation by forecast year for Atlanta, Chicago, and Austin, comparing the trend guess, ridge, and random forest. All three decline from 2016 to 2022 in Atlanta and Chicago." loading="lazy"><figcaption>Rank correlation of predicted against actual growth, by forecast year.</figcaption></figure><h2 class="sub">What drove the predictions</h2>
+<p>Many features move together, like income, education, and home value, so we grouped them into five sets and shuffled each set to see how much the model relied on it. Price level was the top group in 14 of 21 forecasts, and shuffling it lowered accuracy by 0.28 on average. No other group mattered. In 2022 it reversed: shuffling price level improved the forecast.</p>
+<figure class="fig"><img class="wide" src="images/housing-group-importance.png" alt="Heatmap of feature group importance by forecast year. Price level and affluence ranges from 0.78 in 2016 to negative 0.56 in 2022. The other four groups stay near zero." loading="lazy"><figcaption>Drop in accuracy when each feature group is shuffled. Negative means shuffling it helped.</figcaption></figure><h2 class="sub">Does a model from one city work in another?</h2>
+<p>Models trained on Chicago ranked Atlanta ZIPs better than Atlanta's own models did, 0.49 against 0.23. Nothing predicted Austin well, no matter where it was trained.</p>
+<figure class="fig"><img class="mid" src="images/housing-transfer.png" alt="Grid of mean rank correlation by training metro and test metro. Trained on Chicago and tested on Atlanta scores 0.49, against 0.23 for Atlanta on itself. Austin scores near zero or negative from every training metro." loading="lazy"><figcaption>Mean rank correlation over the four models, forecast years 2016 to 2022.</figcaption></figure><h2 class="sub">Could people use the map?</h2>
+<p>Ten people did six map tasks each. They found it easy: 59 of 60 tasks were completed, with difficulty rated 1.1 to 1.8 out of 5. They did not find it useful. Two of ten said the driver panel made sense, three would trust the predictions, and none said it would help them choose where to buy. The most common confusion was what the tool was for and what the three-year window meant.</p>
+<dl class="facts"><div><dt>What I took from it</dt><dd>A model can be well built and still not beat a simple guess, and the only way to know is to test it that way. A tool can also be easy to use and still not useful. Both showed up here because we measured them.</dd></div><div><dt>Next steps</dt><dd>Features from neighboring ZIPs, since research shows growth spills over from richer areas next door, and shorter forecast horizons. The map needs a plain explanation of its purpose up front.</dd></div></dl>
+<p class="next">Next project: <a href="agent-swarm.html">Marketing agent swarm</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>
