@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing agent swarm, Foster Sicotte</title>
+<meta name="description" content="AI agents that audit paid media accounts and know when to stop.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>Marketing agent swarm</h1>
+<p class="case-what">AI agents that audit paid media accounts and know when to stop.</p>
+<p class="case-meta"><span class="tools">Claude Code, Google Ads, Shopify data</span><a href="https://github.com/FosterCashe/marketing-agent-swarm">View the code on GitHub</a></p>
+<dl class="facts"><div><dt>Problem</dt><dd>Every week, for every account, an analyst pulls search terms, checks tracking, reviews bids, and writes it up. The judgment is real, but the process is documented, which makes it automatable.</dd></div><div><dt>Approach</dt><dd>A lead agent and seven specialists for Google Ads, all working from the same written procedures a human analyst would use. A tracking validator always runs first and can halt everything else. Agents only recommend. A person reviews and makes every change.</dd></div><div><dt>Test</dt><dd>I built a fictional skincare brand and planted problems in its data. The biggest: two purchase tags both counting every sale.</dd></div></dl><figure class="fig"><svg class="fig-svg" viewBox="0 0 760 134" role="img" aria-label="Google Ads reported 301,480 dollars of conversion value against 94,210 dollars of actual Shopify revenue">
+<g><title>Google Ads reported: $301,480</title><text x="236.0" y="42.5" text-anchor="end" fill="#14201A" font-size="13">Google Ads reported</text><rect x="250" y="24" width="400.0" height="28" rx="3" fill="#1E5B45"/><text x="660.0" y="42.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">$301,480</text></g>
+<g><title>Shopify actual: $94,210</title><text x="236.0" y="86.5" text-anchor="end" fill="#14201A" font-size="13">Shopify actual</text><rect x="250" y="68" width="125.0" height="28" rx="3" fill="#1E5B45"/><text x="385.0" y="86.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">$94,210</text></g>
+<line x1="250" x2="250" y1="16" y2="104" stroke="#14201A"/>
+<text x="450.0" y="128.0" text-anchor="middle" fill="#5C6B63" font-size="13">Revenue credited to Google over the same 28 days</text></svg><figcaption>The gap the agents found in the test account. Google was reporting about three times the revenue Shopify recorded.</figcaption></figure><dl class="facts"><div><dt>Result</dt><dd>The validator caught the double counting and paused all bid and budget changes. The lead agent still surfaced the waste that was safe to cut, because these search terms had zero conversions even with double counting. It also warned against a Black Friday budget increase that was four days out.</dd></div></dl><div class="tablewrap"><table><thead><tr><th>Search term</th><th>Spend, 30 days</th><th>Conversions</th></tr></thead><tbody><tr><td>how to apply face serum</td><td>$761</td><td>0</td></tr><tr><td>cheap face serum</td><td>$546</td><td>0</td></tr><tr><td>face serum reddit</td><td>$476</td><td>0</td></tr><tr><td>diy vitamin c serum</td><td>$323</td><td>0</td></tr><tr><td>free skincare samples</td><td>$261</td><td>0</td></tr><tr><td><strong>Total</strong></td><td><strong>$2,367</strong></td><td><strong>0</strong></td></tr></tbody></table></div>
+<p class="next">Next project: <a href="pistol-rounds.html">Do pistol rounds decide the map?</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flu outbreak simulator, Foster Sicotte</title>
+<meta name="description" content="How far does one sick kid spread the flu through a classroom?">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>Flu outbreak simulator</h1>
+<p class="case-what">How far does one sick kid spread the flu through a classroom?</p>
+<p class="case-meta"><span class="tools">Python, Monte Carlo simulation</span></p>
+<p class="lede">A classroom of 51 kids. One arrives infectious. Each day, every healthy kid has a 1% chance of catching it from each infectious classmate, and anyone infected is contagious for three days. This runs the model in your browser.</p>
+<div class="sim">
+  <div class="sim-controls">
+    <button type="button" id="run">Run 2,000 outbreaks</button>
+    <label><input type="checkbox" id="immune"> Immunize 60% of the class</label>
+  </div>
+  <dl class="sim-stats" aria-live="polite">
+    <div><dt>Average kids infected</dt><dd id="s-mean">0</dd></div>
+    <div><dt>Average days it lasts</dt><dd id="s-days">0</dd></div>
+    <div><dt>Runs with no spread</dt><dd id="s-none">0%</dd></div>
+  </dl>
+  <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Histogram of total kids infected across simulated outbreaks"></svg>
+</div>
+<dl class="facts"><div><dt>What it shows</dt><dd>Outbreaks split into two kinds. About one time in five the first kid infects nobody and it ends there. When it does spread, it usually reaches most of the class. The average of 18 describes almost no actual outbreak.</dd></div><div><dt>Result</dt><dd>The full study ran 100,000 outbreaks. With no immunization, about 18 kids were infected on average over about 14 days. With 60% of the class immunized, that dropped to about 2 kids, and more than half of outbreaks never spread at all.</dd></div><div><dt>Context</dt><dd>A solo project for a Georgia Tech simulation course, written up as a full report with the derivations checked against the simulated results.</dd></div></dl>
+<p class="next">Next project: <a href="peakweek.html">Peakweek</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+<script>
+(function () {
+  var N = 2000, P = 0.01, OTHERS = 50, MAX = 51;
+
+  function outbreak(immuneShare) {
+    var sus = 0, i;
+    for (i = 0; i < OTHERS; i++) if (Math.random() >= immuneShare) sus++;
+    var inf = [1, 0, 0]; // infectious kids by days remaining: 3, 2, 1
+    var total = 1, days = 0;
+    while (inf[0] + inf[1] + inf[2] > 0) {
+      days++;
+      var q = 1 - Math.pow(1 - P, inf[0] + inf[1] + inf[2]);
+      var fresh = 0;
+      for (i = 0; i < sus; i++) if (Math.random() < q) fresh++;
+      sus -= fresh; total += fresh;
+      inf = [fresh, inf[0], inf[1]];
+    }
+    return [total, days];
+  }
+
+  function el(name, attrs, text) {
+    var n = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function run() {
+    var share = document.getElementById('immune').checked ? 0.6 : 0;
+    var counts = new Array(MAX + 1).fill(0), sum = 0, daySum = 0, r, i;
+    for (i = 0; i < N; i++) { r = outbreak(share); counts[r[0]]++; sum += r[0]; daySum += r[1]; }
+    var mean = sum / N;
+    document.getElementById('s-mean').textContent = mean.toFixed(1);
+    document.getElementById('s-days').textContent = (daySum / N).toFixed(1);
+    document.getElementById('s-none').textContent = Math.round(100 * counts[1] / N) + '%';
+
+    var svg = document.getElementById('chart');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var L = 44, R = 12, T = 24, B = 44, W = 720 - L - R, H = 280 - T - B;
+    var top = Math.max.apply(null, counts) / N;
+    var step = W / MAX;
+    var x = function (v) { return L + (v - 1) * step; };
+
+    [0, 0.5, 1].forEach(function (f) {
+      var y = T + H - f * H;
+      svg.appendChild(el('line', { x1: L, x2: L + W, y1: y, y2: y, stroke: '#DFE7E2', 'stroke-width': 1 }));
+      svg.appendChild(el('text', { x: L - 8, y: y + 4, 'text-anchor': 'end' }, Math.round(f * top * 100) + '%'));
+    });
+    for (i = 1; i <= MAX; i++) {
+      var h = counts[i] / N / top * H;
+      var bar = el('rect', { x: x(i) + 1, y: T + H - h, width: step - 2, height: h, fill: '#1E5B45' });
+      bar.appendChild(el('title', {}, i + (i === 1 ? ' kid: ' : ' kids: ') + (100 * counts[i] / N).toFixed(1) + '% of runs'));
+      svg.appendChild(bar);
+    }
+    [1, 10, 20, 30, 40, 51].forEach(function (v) {
+      svg.appendChild(el('text', { x: x(v) + step / 2, y: T + H + 18, 'text-anchor': 'middle' }, v));
+    });
+    svg.appendChild(el('text', { x: L + W / 2, y: T + H + 38, 'text-anchor': 'middle' }, 'Total kids infected, including the first'));
+    var mx = x(mean) + step / 2;
+    svg.appendChild(el('line', { x1: mx, x2: mx, y1: T - 6, y2: T + H, stroke: '#E08A00', 'stroke-width': 2 }));
+    svg.appendChild(el('text', { x: mx + 6, y: T + 4, 'class': 'strong' }, 'Average ' + mean.toFixed(1)));
+  }
+
+  document.getElementById('run').addEventListener('click', run);
+  document.getElementById('immune').addEventListener('change', run);
+  run();
+})();
+</script>
+</body>
+</html>

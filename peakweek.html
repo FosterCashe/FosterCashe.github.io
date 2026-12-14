@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peakweek, Foster Sicotte</title>
+<meta name="description" content="Black Friday revenue forecasting for DTC brands.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>Peakweek</h1>
+<p class="case-what">Black Friday revenue forecasting for DTC brands.</p>
+<p class="case-meta"><span class="tools">PyMC, FastAPI, Postgres, Docker</span><a href="https://github.com/FosterCashe/bfcm-forecast">View the code on GitHub</a></p>
+<dl class="facts"><div><dt>Problem</dt><dd>Brands set Black Friday budgets and inventory off a single number, usually last year plus a guess. Nobody knows how far off that number could be until the week is over.</dd></div><div><dt>Approach</dt><dd>A Bayesian model of daily orders and order value that returns a revenue range with probabilities attached. Every forecast ships with its error from backtests on that brand's own history, and every input is labeled as data, evidence, or an unverified assumption.</dd></div><div><dt>Result</dt><dd>Tested on two synthetic brands with the 2025 Black Friday held out. Daily error was 19%, and 90% of days landed inside the 80% range.</dd></div></dl><div class="tablewrap"><table><thead><tr><th>Test brand</th><th>Forecast range (80%)</th><th>Median forecast</th><th>Actual</th></tr></thead><tbody><tr><td>Brand A</td><td>$508K to $894K</td><td>$669K</td><td>$644K</td></tr><tr><td>Brand B</td><td>$497K to $1.02M</td><td>$721K</td><td>$844K</td></tr></tbody></table></div><figure class="fig"><img src="images/peakweek-forecast.png" alt="Peakweek forecast report for a test brand: median window revenue of 698 thousand dollars, an 80 percent range of 453 thousand to 1.15 million, a 49 percent chance of beating a 700 thousand dollar target, and a daily revenue chart with a spike on Black Friday and a second peak on Cyber Monday." loading="lazy"><figcaption>The forecast report for a synthetic test brand. Expected error comes from backtests, and the model never grades itself.</figcaption></figure><dl class="facts"><div><dt>Status</dt><dd>The backend runs end to end: an API, a worker that picks up forecast jobs, and a Postgres database. The client-facing dashboard is in progress. It grew out of forecasting Black Friday for agency clients every year.</dd></div></dl>
+<p class="next">Next project: <a href="rockies.html">Rockies young hitters</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>

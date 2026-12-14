@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foster Sicotte, senior data analyst</title>
+<meta name="description" content="Portfolio of Foster Sicotte, a senior data analyst in Boulder, Colorado. Forecasting, Bayesian modeling, experimentation, and SQL.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<section class="hero">
+  <img class="photo" src="images/foster.jpg" alt="Foster Sicotte" onerror="this.remove()">
+  <div>
+    <p class="hello">Foster Sicotte, senior data analyst</p>
+    <h1>Hi, I'm Foster. I build the numbers leadership teams plan around.</h1>
+    <p class="sub">Six years of forecasting, experimentation, and SQL, most of it for consumer brands. Finishing a master's in analytics at Georgia Tech.</p>
+    <p class="cta"><a class="btn" href="#projects">See the projects</a><a class="btn ghost" href="resume.pdf">Resume</a></p>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <h2>Projects</h2>
+  <div class="cards"><a class="card" href="peakweek.html">
+  <h3>Peakweek</h3>
+  <p class="card-what">Black Friday revenue forecasting for DTC brands.</p>
+  <p class="card-result">On held-out test data, daily error was 19% and 90% of days landed inside the 80% range.</p>
+  <p class="tools">PyMC, FastAPI, Postgres, Docker</p>
+  <span class="card-link">Read the case study</span>
+</a><a class="card" href="rockies.html">
+  <h3>Rockies young hitters</h3>
+  <p class="card-what">How much should 79 big league plate appearances count against 443 in Triple-A?</p>
+  <p class="card-result">Cut strikeout-rate error from 4.2 to 3.4 points against reusing last year's number.</p>
+  <p class="tools">Python, SQL, PyMC, Statcast data</p>
+  <span class="card-link">Read the case study</span>
+</a><a class="card" href="agent-swarm.html">
+  <h3>Marketing agent swarm</h3>
+  <p class="card-what">AI agents that audit paid media accounts and know when to stop.</p>
+  <p class="card-result">Caught a tracking bug that tripled reported revenue, and paused before anyone acted on it.</p>
+  <p class="tools">Claude Code, Google Ads, Shopify data</p>
+  <span class="card-link">Read the case study</span>
+</a><a class="card" href="pistol-rounds.html">
+  <h3>Do pistol rounds decide the map?</h3>
+  <p class="card-what">A Counter-Strike question, answered with about 10,600 professional maps.</p>
+  <p class="card-result">Each pistol round win multiplies the odds of winning the map by about 2.3.</p>
+  <p class="tools">Python, PyMC, Bayesian statistics</p>
+  <span class="card-link">Read the case study</span>
+</a><a class="card" href="flu-simulation.html">
+  <h3>Flu outbreak simulator</h3>
+  <p class="card-what">How far does one sick kid spread the flu through a classroom?</p>
+  <p class="card-result">Run 2,000 outbreaks in your browser and watch immunization change the result.</p>
+  <p class="tools">Python, Monte Carlo simulation</p>
+  <span class="card-link">Read the case study</span>
+</a></div>
+  <h3 class="more-h">More work</h3>
+  <ul class="more">
+    <li><strong>Which ZIP codes outpace their metro.</strong> Georgia Tech team project predicting three-year home price growth from Zillow, Census, and Redfin data. I owned the proposal, exploratory analysis and feature selection, and the user study.</li>
+    <li><strong>DTC analytics in dbt.</strong> A tested dbt project with marts for cohort retention, LTV and RFM segments, and acquisition cost by channel. Validated on DuckDB and configured for Snowflake.</li>
+    <li><strong>Review sentiment pipeline.</strong> Python and SQL pipeline that scores review sentiment, extracts keywords, and assigns topics. <a href="https://github.com/FosterCashe/nlp-sentiment-pipeline">Code on GitHub</a></li>
+  </ul>
+</section>
+
+<section class="section" id="experience">
+  <h2>Experience</h2>
+  <div class="role">
+    <div class="role-head"><h3>Senior Data Analyst, The Maze Group</h3><span class="when">Aug 2021 to Jun 2026</span></div>
+    <p class="section-note">Embedded with DTC brands as both analyst and media buyer, three to five accounts at a time.</p>
+    <ul class="outcomes">
+      <li><strong>Led analytics due diligence on Blackstone's acquisitions of Spanx and Supergoop!</strong> I modeled acquisition cost, lifetime value, retention, and attribution to test the growth assumptions and surface investment risk.</li>
+      <li><strong>Doubled Black Friday revenue year over year</strong> on my largest account, where I owned new customer acquisition. New customers grew about 60%.</li>
+      <li><strong>Turned a secondary product into a best seller.</strong> Creative testing and a switch to creator-made ads took it past 100% growth.</li>
+      <li><strong>Cut client reporting from one to three days to under an hour</strong> with automated pipelines and self-service dashboards.</li>
+      <li><strong>Owned monthly and quarterly budget allocation</strong> across Google, Meta, and TikTok, and forecast Black Friday revenue for clients every year.</li>
+    </ul>
+  </div>
+  <div class="role">
+    <div class="role-head"><h3>Marketing Analyst, PIN Business Network</h3><span class="when">Feb 2020 to Aug 2021</span></div>
+    <p>Owned analytics and performance reporting for more than 15 clients, and ran their paid media buying end to end.</p>
+  </div>
+  <div class="role">
+    <div class="role-head"><h3>Education</h3></div>
+    <ul class="edu">
+      <li><span><strong>M.S. Data Analytics</strong>, Georgia Institute of Technology</span><span class="when">Expected May 2027</span></li>
+      <li><span><strong>B.A. Economics</strong>, University of Colorado, Boulder</span><span class="when">May 2019</span></li>
+    </ul>
+  </div>
+  <p class="cta"><a class="btn solid" href="resume.pdf">Download the full resume</a></p>
+</section>
+
+<section class="section" id="about">
+  <h2>About</h2>
+  <p>I'm a senior data analyst based in Boulder. I studied economics at CU Boulder and I'm finishing a master's in analytics at Georgia Tech in May 2027, where most of my coursework has been Bayesian statistics, simulation, and visual analytics.</p>
+  <p>Most of my career has been at marketing agencies, which means I've also bought the media I was analyzing. I know what it's like to be the person spending the budget a forecast informs.</p>
+  <p class="tools">SQL (Snowflake, BigQuery), dbt, Python, PyMC, Looker, Tableau, GA4, Segment, Triple Whale, Northbeam</p>
+</section>
+
+<section class="section" id="contact">
+  <h2>Contact</h2>
+  <p>Email <a href="mailto:foster.sicotte@gmail.com">foster.sicotte@gmail.com</a>, or find me on <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> and <a href="https://github.com/FosterCashe">GitHub</a>.</p>
+</section>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>
