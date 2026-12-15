@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does the store lose customers?, Foster Sicotte</title>
+<meta name="description" content="A funnel analysis of real Google Merchandise Store data in BigQuery, ending in an A/B test design.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>Where does the store lose customers?</h1>
+<p class="case-what">A funnel analysis of real Google Merchandise Store data in BigQuery, ending in an A/B test design.</p>
+<div class="case-meta"><p class="chips"><span>SQL</span><span>BigQuery</span><span>GA4</span><span>Funnel analysis</span><span>A/B test design</span></p></div>
+<p class="lede">An online store gets 267,000 visitors in three months and 1.6% of them buy. Where do the rest go, is any of it fixable, and what test would prove it?</p>
+<dl class="facts"><div><dt>Data</dt><dd>Real shopping behavior from the Google Merchandise Store: 4.3 million events from 270,154 users between November 2020 and January 2021. Google publishes it as a free BigQuery dataset, with some fields scrambled for privacy.</dd></div><div><dt>Approach</dt><dd>Six SQL queries in BigQuery. Build the funnel, check that it can be trusted, split it by device and by how people arrived, put a dollar value on the biggest leak, and design the A/B test to fix it.</dd></div><div><dt>Tools</dt><dd>SQL in BigQuery on GA4 event data, which is how most ecommerce teams store their analytics.</dd></div></dl><h2 class="sub">Checking the data before trusting it</h2>
+<p>The first funnel had six steps, including add to cart. It came with a built-in check: the number of buyers at the end of the funnel should match the number of buyers overall. It did not. Of 4,419 buyers, only 2,903 made it through every step.</p>
+<p>So I looked at which step the buyers were missing:</p>
+<div class="tablewrap"><table><thead><tr><th>Of 4,419 buyers</th><th>Missing this step</th></tr></thead><tbody><tr><td>No product view</td><td>26</td></tr><tr><td>No add to cart</td><td>1,504</td></tr><tr><td>No begin checkout</td><td>0</td></tr><tr><td>No payment info</td><td>1</td></tr></tbody></table></div><p>One event is broken. A third of buyers have no add to cart event, and nobody buys without putting something in a cart. Every other step is recorded for almost every buyer. I dropped the cart step, and the rebuilt funnel accounts for 98.8% of buyers.</p>
+<h2 class="sub">The funnel</h2>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 282" role="img" aria-label="Funnel of users at each step: 267,116 visited, 60,354 viewed a product, 9,543 began checkout, 5,667 added payment, 4,365 purchased.">
+<g><title>Visited the store: 267,116 users</title><text x="156.0" y="41.0" text-anchor="end" fill="#14201A" font-size="13">Visited the store</text><rect x="170" y="23" width="400.0" height="30" rx="3" fill="#1E5B45"/><text x="580.0" y="37.0" text-anchor="start" fill="#14201A" font-size="14" font-weight="600">267,116</text></g>
+<g><title>Viewed a product: 60,354 users</title><text x="156.0" y="93.0" text-anchor="end" fill="#14201A" font-size="13">Viewed a product</text><rect x="170" y="75" width="90.4" height="30" rx="3" fill="#1E5B45"/><text x="270.4" y="89.0" text-anchor="start" fill="#14201A" font-size="14" font-weight="600">60,354</text><text x="270.4" y="106.0" text-anchor="start" fill="#5C6B63" font-size="12">22.6% of previous step</text></g>
+<g><title>Began checkout: 9,543 users</title><text x="156.0" y="145.0" text-anchor="end" fill="#14201A" font-size="13">Began checkout</text><rect x="170" y="127" width="14.3" height="30" rx="3" fill="#1E5B45"/><text x="194.3" y="141.0" text-anchor="start" fill="#14201A" font-size="14" font-weight="600">9,543</text><text x="194.3" y="158.0" text-anchor="start" fill="#5C6B63" font-size="12">15.8% of previous step</text></g>
+<g><title>Added payment: 5,667 users</title><text x="156.0" y="197.0" text-anchor="end" fill="#14201A" font-size="13">Added payment</text><rect x="170" y="179" width="8.5" height="30" rx="3" fill="#1E5B45"/><text x="188.5" y="193.0" text-anchor="start" fill="#14201A" font-size="14" font-weight="600">5,667</text><text x="188.5" y="210.0" text-anchor="start" fill="#5C6B63" font-size="12">59.4% of previous step</text></g>
+<g><title>Purchased: 4,365 users</title><text x="156.0" y="249.0" text-anchor="end" fill="#14201A" font-size="13">Purchased</text><rect x="170" y="231" width="6.5" height="30" rx="3" fill="#1E5B45"/><text x="186.5" y="245.0" text-anchor="start" fill="#14201A" font-size="14" font-weight="600">4,365</text><text x="186.5" y="262.0" text-anchor="start" fill="#5C6B63" font-size="12">77.0% of previous step</text></g>
+<line x1="170" x2="170" y1="18" y2="268" stroke="#14201A"/></svg><figcaption>Each step counts only users who also did every step before it.</figcaption></figure><p>Two steps lose the most people. Three out of four visitors never look at a product, and of those who do, 84% never start checkout. Once someone starts checkout, most finish.</p>
+<pre><code>WITH per_user AS (
+  SELECT
+    user_pseudo_id,
+    MAX(IF(event_name = &#x27;session_start&#x27;, 1, 0))    AS visited,
+    MAX(IF(event_name = &#x27;view_item&#x27;, 1, 0))        AS viewed,
+    MAX(IF(event_name = &#x27;begin_checkout&#x27;, 1, 0))   AS checkout,
+    MAX(IF(event_name = &#x27;add_payment_info&#x27;, 1, 0)) AS payment,
+    MAX(IF(event_name = &#x27;purchase&#x27;, 1, 0))         AS purchased
+  FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+  GROUP BY user_pseudo_id
+)
+SELECT
+  COUNTIF(visited = 1) AS visited,
+  COUNTIF(visited = 1 AND viewed = 1) AS viewed_product,
+  COUNTIF(visited = 1 AND viewed = 1 AND checkout = 1) AS began_checkout,
+  COUNTIF(visited = 1 AND viewed = 1 AND checkout = 1 AND payment = 1) AS added_payment,
+  COUNTIF(visited = 1 AND viewed = 1 AND checkout = 1 AND payment = 1 AND purchased = 1) AS purchased,
+  COUNTIF(purchased = 1) AS all_purchasers   -- check: should match the line above
+FROM per_user</code></pre>
+<p class="tnote">The first part turns 4.3 million events into one row per person. The second part counts people, adding one condition per step.</p>
+<h2 class="sub">Is it a mobile problem?</h2>
+<p>That is the usual suspect, so I split the funnel by device.</p>
+<div class="tablewrap"><table><thead><tr><th></th><th>Desktop</th><th>Mobile</th><th>Tablet</th></tr></thead><tbody><tr><td>Visitors</td><td>155,143</td><td>105,973</td><td>6,000</td></tr><tr><td>Viewed a product</td><td>22.7%</td><td>22.5%</td><td>22.8%</td></tr><tr><td>Began checkout, of viewers</td><td>15.7%</td><td>16.0%</td><td>15.1%</td></tr><tr><td>Added payment, of checkouts</td><td>59.3%</td><td>59.5%</td><td>58.9%</td></tr><tr><td>Purchased, of payment</td><td>76.5%</td><td>77.8%</td><td>77.0%</td></tr><tr><td>Visitors who bought</td><td>1.61%</td><td>1.67%</td><td>1.57%</td></tr></tbody></table></div><p>No. Every step is within a point across all three. In real stores mobile nearly always converts worse than desktop, so a result this even is more likely a side effect of the scrambling than a fact about shoppers. Either way, this data gives no reason to test a mobile fix.</p>
+<h2 class="sub">Does it depend on how people arrive?</h2>
+<p>Yes. Referral visitors buy at more than twice the rate of paid search visitors, and they do better at every step.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 222" role="img" aria-label="Share of visitors who bought: referral 2.31 percent, direct 1.54, organic search 1.27, paid search 1.05">
+<g><title>Referral: 2.31%</title><text x="236.0" y="42.5" text-anchor="end" fill="#14201A" font-size="13">Referral</text><rect x="250" y="24" width="400.0" height="28" rx="3" fill="#1E5B45"/><text x="660.0" y="42.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">2.31%</text></g>
+<g><title>Direct: 1.54%</title><text x="236.0" y="86.5" text-anchor="end" fill="#14201A" font-size="13">Direct</text><rect x="250" y="68" width="266.7" height="28" rx="3" fill="#1E5B45"/><text x="526.7" y="86.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">1.54%</text></g>
+<g><title>Organic search: 1.27%</title><text x="236.0" y="130.5" text-anchor="end" fill="#14201A" font-size="13">Organic search</text><rect x="250" y="112" width="219.9" height="28" rx="3" fill="#1E5B45"/><text x="479.9" y="130.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">1.27%</text></g>
+<g><title>Paid search: 1.05%</title><text x="236.0" y="174.5" text-anchor="end" fill="#14201A" font-size="13">Paid search</text><rect x="250" y="156" width="181.8" height="28" rx="3" fill="#1E5B45"/><text x="441.8" y="174.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">1.05%</text></g>
+<line x1="250" x2="250" y1="16" y2="192" stroke="#14201A"/>
+<text x="450.0" y="216.0" text-anchor="middle" fill="#5C6B63" font-size="13">Share of visitors who bought, by how they first arrived</text></svg></figure><div class="tablewrap"><table><thead><tr><th>How they arrived</th><th>Visitors</th><th>Viewed a product</th><th>Began checkout, of viewers</th><th>Bought</th></tr></thead><tbody><tr><td>Organic search</td><td>98,022</td><td>21.6%</td><td>14.4%</td><td>1.27%</td></tr><tr><td>Direct</td><td>62,853</td><td>22.2%</td><td>15.4%</td><td>1.54%</td></tr><tr><td>Referral</td><td>41,789</td><td>24.9%</td><td>18.1%</td><td>2.31%</td></tr><tr><td>Paid search</td><td>13,375</td><td>20.2%</td><td>13.2%</td><td>1.05%</td></tr><tr><td>Other (scrambled)</td><td>44,527</td><td>20.4%</td><td>14.1%</td><td>1.10%</td></tr><tr><td>Source deleted</td><td>6,550</td><td>47.2%</td><td>27.2%</td><td>8.49%</td></tr></tbody></table></div><p class="tnote">The last two rows are set aside. "Other" is a placeholder for scrambled sources. "Source deleted" converts at four to eight times every other group, so it is not a normal slice of visitors.</p>
+<p>Paid search is the weakest channel and the only one paid for by the click. Organic search is the largest and converts below average, so a small lift there moves the most buyers.</p>
+<h2 class="sub">What is the leak worth?</h2>
+<p>The store made $362,165 from 4,419 buyers, about $82 each. 50,811 people viewed a product and never started checkout. If the share who start checkout rose from 15.8% to 17.4%, a 10% improvement, that is about 950 more checkouts and 440 more buyers a quarter, worth roughly $36,000.</p>
+<h2 class="sub">The test I would run</h2>
+<p>Show a changed product page to half of the people who view a product, and measure the share who begin checkout. How long that takes depends on how small a change it has to detect:</p>
+<div class="tablewrap"><table><thead><tr><th>Smallest lift worth detecting</th><th>Viewers needed per group</th><th>Time at current traffic</th></tr></thead><tbody><tr><td>5% (15.8% to 16.6%)</td><td>34,100</td><td>104 days</td></tr><tr><td>10% (15.8% to 17.4%)</td><td>8,700</td><td>27 days</td></tr><tr><td>15% (15.8% to 18.2%)</td><td>3,900</td><td>12 days</td></tr></tbody></table></div><p class="tnote">Standard settings: a 5% chance of a false alarm and an 80% chance of catching a real effect.</p>
+<dl class="facts"><div><dt>Design</dt><dd>Aim for a 10% lift and run four full weeks. A 5% lift would take over three months, too long to hold a page still. Whole weeks matter because weekday and weekend shoppers behave differently.</dd></div><div><dt>Metrics</dt><dd>Checkout starts are the primary metric. Purchases are what matter, but they are rarer, so the same test on purchases would take 64 days. Purchase rate is tracked as a guardrail: the change ships only if checkout starts go up and purchases do not go down.</dd></div><div><dt>Rules set in advance</dt><dd>Fixed length, no stopping early because day ten looks good. One primary metric. Results split by channel afterward, since referral and paid search visitors behave so differently.</dd></div><div><dt>Limits</dt><dd>A funnel shows where people leave, not why. It cannot say what to change on the product page. That takes session recordings, surveys, or a close look at the page. These three months are also a holiday season, so a normal quarter would have less traffic and the test would run longer.</dd></div></dl>
+<p class="next">Next project: <a href="rockies.html">Rockies young hitters</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>
