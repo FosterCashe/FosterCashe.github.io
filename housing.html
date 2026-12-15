@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -61,7 +61,7 @@ FROM g JOIN m USING (Metro, yr) WHERE zip_g3 IS NOT NULL;</code></pre>
 <figure class="fig"><img class="mid" src="images/housing-transfer.png" alt="Grid of mean rank correlation by training metro and test metro. Trained on Chicago and tested on Atlanta scores 0.49, against 0.23 for Atlanta on itself. Austin scores near zero or negative from every training metro." loading="lazy"><figcaption>Mean rank correlation over the four models, forecast years 2016 to 2022.</figcaption></figure><h2 class="sub">Could people use the map?</h2>
 <p>Ten people did six map tasks each. They found it easy: 59 of 60 tasks were completed, with difficulty rated 1.1 to 1.8 out of 5. They did not find it useful. Two of ten said the driver panel made sense, three would trust the predictions, and none said it would help them choose where to buy. The most common confusion was what the tool was for and what the three-year window meant.</p>
 <dl class="facts"><div><dt>What I took from it</dt><dd>A model can be well built and still not beat a simple guess, and the only way to know is to test it that way. A tool can also be easy to use and still not useful. Both showed up here because we measured them.</dd></div><div><dt>Next steps</dt><dd>Features from neighboring ZIPs, since research shows growth spills over from richer areas next door, and shorter forecast horizons. The map needs a plain explanation of its purpose up front.</dd></div></dl>
-<p class="next">Next project: <a href="agent-swarm.html">Marketing agent swarm</a></p>
+<p class="next">Next project: <a href="dbt.html">Subscription analytics in dbt</a></p>
 </article>
 </main>
 <footer class="foot">
