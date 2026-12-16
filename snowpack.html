@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How early can you call a snow season?, Foster Sicotte</title>
+<meta name="description" content="A snowpack forecast for four Colorado stations, backtested on up to 48 winters, with a live forecast for 2027.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>How early can you call a snow season?</h1>
+<p class="case-what">A snowpack forecast for four Colorado stations, backtested on up to 48 winters, with a live forecast for 2027.</p>
+<div class="case-meta"><p class="chips"><span>Forecasting</span><span>Regression</span><span>Backtesting</span><span>Prediction intervals</span><span>SQL</span><span>BigQuery</span></p></div>
+<p class="lede">The Colorado snowpack is well behind in mid-December 2026. How much does a slow start say about the winter? I tested it on up to 48 past winters, then made a dated forecast for this one.</p>
+<dl class="facts"><div><dt>Data</dt><dd>Daily readings from four automated USDA snow stations near the Front Range: Niwot, Copper Mountain, Berthoud Summit, and Loveland Basin. 64,591 station days going back to 1978, with no gaps.</dd></div><div><dt>Approach</dt><dd>Predict the April 1 snowpack from the snowpack on an earlier date, using a straight line fitted to past winters. Score it by predicting each winter from all the others, and compare against simply guessing the average.</dd></div><div><dt>Tools</dt><dd>Six SQL queries in BigQuery. The regression is written out by hand as covariance over variance, with no modeling library.</dd></div></dl><h2 class="sub">What is being forecast</h2>
+<p>Snowpack is measured as snow water: the inches of water left if the snow were melted. Depth alone depends on how fluffy the snow is. April 1 is the date water managers use as the benchmark for the season.</p>
+<p>I expected the season's peak to be the better target, since a winter that melts early looks worse on April 1 than it was. The data disagreed. At all four stations and all four forecast dates, April 1 was easier to predict than the peak.</p>
+<div class="tablewrap"><table><thead><tr><th>Correlation with the outcome</th><th>Dec 1 reading</th><th>Mar 1 reading</th></tr></thead><tbody><tr><td>April 1, range across stations</td><td>0.47 to 0.68</td><td>0.75 to 0.93</td></tr><tr><td>Season peak, range across stations</td><td>0.33 to 0.54</td><td>0.68 to 0.82</td></tr></tbody></table></div><p>At these elevations the peak usually comes after April 1, so predicting it means also predicting spring storms that have not happened yet. The further away the target, the less today's snowpack says about it.</p>
+<h2 class="sub">How good is the forecast, and when?</h2>
+<p>A correlation near 0.5 sounds useful. Measured in inches it is much less so, which is why the test below scores misses directly. For each winter, the line is fitted on every other winter and then asked to predict the one it has not seen.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 300" role="img" aria-label="Typical forecast miss in inches by forecast date at four stations. At every station the miss shrinks from December 1 to March 1 and stays below the miss from guessing the average.">
+<text x="20.0" y="22.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Niwot</text>
+<line x1="20" x2="190" y1="254.0" y2="254.0" stroke="#14201A"/>
+<line x1="20" x2="190" y1="119.0" y2="119.0" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
+<text x="190.0" y="112.0" text-anchor="end" fill="#5C6B63" font-size="12">Average guess 2.5</text>
+<polyline points="38.0,129.3 82.7,149.5 127.3,159.8 172.0,168.0" fill="none" stroke="#1E5B45" stroke-width="2"/>
+<g><title>Niwot, forecast made Dec 1: typical miss 2.29 inches, against 2.48 for guessing the average</title><rect x="16.0" y="48" width="44" height="206" fill="transparent"/><circle cx="38.0" cy="129.3" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="38.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Dec</text>
+<text x="38.0" y="151.3" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">2.3</text>
+<g><title>Niwot, forecast made Jan 1: typical miss 1.92 inches, against 2.48 for guessing the average</title><rect x="60.7" y="48" width="44" height="206" fill="transparent"/><circle cx="82.7" cy="149.5" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="82.7" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Jan</text>
+<g><title>Niwot, forecast made Feb 1: typical miss 1.73 inches, against 2.48 for guessing the average</title><rect x="105.3" y="48" width="44" height="206" fill="transparent"/><circle cx="127.3" cy="159.8" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="127.3" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Feb</text>
+<g><title>Niwot, forecast made Mar 1: typical miss 1.58 inches, against 2.48 for guessing the average</title><rect x="150.0" y="48" width="44" height="206" fill="transparent"/><circle cx="172.0" cy="168.0" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="172.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Mar</text>
+<text x="172.0" y="190.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">1.6</text>
+<text x="210.0" y="22.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Copper Mountain</text>
+<line x1="210" x2="380" y1="254.0" y2="254.0" stroke="#14201A"/>
+<line x1="210" x2="380" y1="112.4" y2="112.4" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
+<text x="380.0" y="105.4" text-anchor="end" fill="#5C6B63" font-size="12">Average guess 2.6</text>
+<polyline points="228.0,138.6 272.7,148.9 317.3,176.1 362.0,194.7" fill="none" stroke="#1E5B45" stroke-width="2"/>
+<g><title>Copper Mountain, forecast made Dec 1: typical miss 2.12 inches, against 2.60 for guessing the average</title><rect x="206.0" y="48" width="44" height="206" fill="transparent"/><circle cx="228.0" cy="138.6" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="228.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Dec</text>
+<text x="228.0" y="160.6" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">2.1</text>
+<g><title>Copper Mountain, forecast made Jan 1: typical miss 1.93 inches, against 2.60 for guessing the average</title><rect x="250.7" y="48" width="44" height="206" fill="transparent"/><circle cx="272.7" cy="148.9" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="272.7" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Jan</text>
+<g><title>Copper Mountain, forecast made Feb 1: typical miss 1.43 inches, against 2.60 for guessing the average</title><rect x="295.3" y="48" width="44" height="206" fill="transparent"/><circle cx="317.3" cy="176.1" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="317.3" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Feb</text>
+<g><title>Copper Mountain, forecast made Mar 1: typical miss 1.09 inches, against 2.60 for guessing the average</title><rect x="340.0" y="48" width="44" height="206" fill="transparent"/><circle cx="362.0" cy="194.7" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="362.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Mar</text>
+<text x="362.0" y="216.7" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">1.1</text>
+<text x="400.0" y="22.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Berthoud Summit</text>
+<line x1="400" x2="570" y1="254.0" y2="254.0" stroke="#14201A"/>
+<line x1="400" x2="570" y1="83.0" y2="83.0" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
+<text x="570.0" y="76.0" text-anchor="end" fill="#5C6B63" font-size="12">Average guess 3.1</text>
+<polyline points="418.0,97.2 462.7,118.4 507.3,138.0 552.0,162.0" fill="none" stroke="#1E5B45" stroke-width="2"/>
+<g><title>Berthoud Summit, forecast made Dec 1: typical miss 2.88 inches, against 3.14 for guessing the average</title><rect x="396.0" y="48" width="44" height="206" fill="transparent"/><circle cx="418.0" cy="97.2" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="418.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Dec</text>
+<text x="418.0" y="119.2" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">2.9</text>
+<g><title>Berthoud Summit, forecast made Jan 1: typical miss 2.49 inches, against 3.14 for guessing the average</title><rect x="440.7" y="48" width="44" height="206" fill="transparent"/><circle cx="462.7" cy="118.4" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="462.7" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Jan</text>
+<g><title>Berthoud Summit, forecast made Feb 1: typical miss 2.13 inches, against 3.14 for guessing the average</title><rect x="485.3" y="48" width="44" height="206" fill="transparent"/><circle cx="507.3" cy="138.0" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="507.3" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Feb</text>
+<g><title>Berthoud Summit, forecast made Mar 1: typical miss 1.69 inches, against 3.14 for guessing the average</title><rect x="530.0" y="48" width="44" height="206" fill="transparent"/><circle cx="552.0" cy="162.0" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="552.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Mar</text>
+<text x="552.0" y="184.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">1.7</text>
+<text x="590.0" y="22.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Loveland Basin</text>
+<line x1="590" x2="760" y1="254.0" y2="254.0" stroke="#14201A"/>
+<line x1="590" x2="760" y1="70.0" y2="70.0" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
+<text x="760.0" y="63.0" text-anchor="end" fill="#5C6B63" font-size="12">Average guess 3.4</text>
+<polyline points="608.0,114.6 652.7,115.2 697.3,141.3 742.0,185.4" fill="none" stroke="#1E5B45" stroke-width="2"/>
+<g><title>Loveland Basin, forecast made Dec 1: typical miss 2.56 inches, against 3.38 for guessing the average</title><rect x="586.0" y="48" width="44" height="206" fill="transparent"/><circle cx="608.0" cy="114.6" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="608.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Dec</text>
+<text x="608.0" y="136.6" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">2.6</text>
+<g><title>Loveland Basin, forecast made Jan 1: typical miss 2.55 inches, against 3.38 for guessing the average</title><rect x="630.7" y="48" width="44" height="206" fill="transparent"/><circle cx="652.7" cy="115.2" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="652.7" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Jan</text>
+<g><title>Loveland Basin, forecast made Feb 1: typical miss 2.07 inches, against 3.38 for guessing the average</title><rect x="675.3" y="48" width="44" height="206" fill="transparent"/><circle cx="697.3" cy="141.3" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="697.3" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Feb</text>
+<g><title>Loveland Basin, forecast made Mar 1: typical miss 1.26 inches, against 3.38 for guessing the average</title><rect x="720.0" y="48" width="44" height="206" fill="transparent"/><circle cx="742.0" cy="185.4" r="4.5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="742.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="12">Mar</text>
+<text x="742.0" y="207.4" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">1.3</text>
+<text x="380.0" y="296.0" text-anchor="middle" fill="#5C6B63" font-size="13">Typical miss on April 1 snow water, in inches, by the date the forecast was made</text></svg><figcaption>The dashed line is the typical miss from guessing the station average every year. Stations are ordered from lowest to highest elevation.</figcaption></figure><div class="tablewrap"><table><thead><tr><th>Improvement over guessing the average</th><th>Niwot</th><th>Copper Mountain</th><th>Berthoud Summit</th><th>Loveland Basin</th></tr></thead><tbody><tr><td>Forecast made Dec 1</td><td>8%</td><td>19%</td><td>8%</td><td>24%</td></tr><tr><td>Jan 1</td><td>23%</td><td>26%</td><td>21%</td><td>25%</td></tr><tr><td>Feb 1</td><td>30%</td><td>45%</td><td>32%</td><td>39%</td></tr><tr><td>Mar 1</td><td>36%</td><td>58%</td><td>46%</td><td>63%</td></tr></tbody></table></div><p>On December 1 the forecast barely beats the average at two of the four stations. It improves through the season, and even on March 1, with a month to go, a third to two thirds of the error is still there.</p>
+<pre><code>fits AS (
+  SELECT
+    a.station, a.as_of, a.winter, a.apr1,
+    AVG(b.apr1) AS base_pred,
+    AVG(b.apr1) + COVAR_SAMP(b.swe, b.apr1) / VAR_SAMP(b.swe)
+                  * (a.swe - AVG(b.swe)) AS model_pred
+  FROM long a
+  JOIN long b
+    ON a.station = b.station AND a.as_of = b.as_of
+   AND a.winter != b.winter          -- every winter except the one being predicted
+  GROUP BY a.station, a.as_of, a.winter, a.apr1, a.swe
+)</code></pre>
+<p class="tnote">The table is joined to itself. Row a is the winter being predicted and the b rows are all the others. The slope of the line is covariance divided by variance.</p>
+<h2 class="sub">The forecast for this winter</h2>
+<p>Made December 16, 2026, using that morning's readings. The same method, with December 16 as the starting date.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 400" role="img" aria-label="Niwot snow water on December 16 against April 1 for 46 winters, with a fitted line. This winter starts at 1.5 inches and the forecast for April 1 is 8.9 inches with an 80 percent range of 5.3 to 12.3.">
+<line x1="52" x2="590" y1="350.0" y2="350.0" stroke="#14201A"/>
+<text x="42.0" y="354.5" text-anchor="end" fill="#5C6B63" font-size="13">0</text>
+<line x1="52" x2="590" y1="275.9" y2="275.9" stroke="#DFE7E2"/>
+<text x="42.0" y="280.4" text-anchor="end" fill="#5C6B63" font-size="13">5</text>
+<line x1="52" x2="590" y1="201.8" y2="201.8" stroke="#DFE7E2"/>
+<text x="42.0" y="206.3" text-anchor="end" fill="#5C6B63" font-size="13">10</text>
+<line x1="52" x2="590" y1="127.7" y2="127.7" stroke="#DFE7E2"/>
+<text x="42.0" y="132.2" text-anchor="end" fill="#5C6B63" font-size="13">15</text>
+<line x1="52" x2="590" y1="53.6" y2="53.6" stroke="#DFE7E2"/>
+<text x="42.0" y="58.1" text-anchor="end" fill="#5C6B63" font-size="13">20</text>
+<text x="52.0" y="370.0" text-anchor="middle" fill="#5C6B63" font-size="13">0</text>
+<text x="171.6" y="370.0" text-anchor="middle" fill="#5C6B63" font-size="13">2</text>
+<text x="291.1" y="370.0" text-anchor="middle" fill="#5C6B63" font-size="13">4</text>
+<text x="410.7" y="370.0" text-anchor="middle" fill="#5C6B63" font-size="13">6</text>
+<text x="530.2" y="370.0" text-anchor="middle" fill="#5C6B63" font-size="13">8</text>
+<line x1="99.8" y1="230.6" x2="566.1" y2="86.0" stroke="#1E5B45" stroke-width="2"/>
+<line x1="141.7" x2="141.7" y1="167.7" y2="271.5" stroke="#9A6534" stroke-width="5" stroke-linecap="round" stroke-opacity=".45"/>
+<g><title>Winter 1981: 1.5 inches on December 16, 7.1 on April 1</title><circle cx="141.7" cy="244.8" r="11" fill="transparent"/><circle cx="141.7" cy="244.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1982: 3.0 inches on December 16, 13.9 on April 1</title><circle cx="231.3" cy="144.0" r="11" fill="transparent"/><circle cx="231.3" cy="144.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1983: 3.1 inches on December 16, 13.8 on April 1</title><circle cx="237.3" cy="145.5" r="11" fill="transparent"/><circle cx="237.3" cy="145.5" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1984: 8.2 inches on December 16, 15.6 on April 1</title><circle cx="542.2" cy="118.8" r="11" fill="transparent"/><circle cx="542.2" cy="118.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1985: 4.2 inches on December 16, 10.4 on April 1</title><circle cx="303.1" cy="195.9" r="11" fill="transparent"/><circle cx="303.1" cy="195.9" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1986: 5.5 inches on December 16, 12.7 on April 1</title><circle cx="380.8" cy="161.8" r="11" fill="transparent"/><circle cx="380.8" cy="161.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1987: 5.2 inches on December 16, 11.2 on April 1</title><circle cx="362.8" cy="184.0" r="11" fill="transparent"/><circle cx="362.8" cy="184.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1988: 4.1 inches on December 16, 13.9 on April 1</title><circle cx="297.1" cy="144.0" r="11" fill="transparent"/><circle cx="297.1" cy="144.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1989: 4.2 inches on December 16, 8.6 on April 1</title><circle cx="303.1" cy="222.6" r="11" fill="transparent"/><circle cx="303.1" cy="222.6" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1990: 4.2 inches on December 16, 14.5 on April 1</title><circle cx="303.1" cy="135.1" r="11" fill="transparent"/><circle cx="303.1" cy="135.1" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1991: 2.7 inches on December 16, 9.4 on April 1</title><circle cx="213.4" cy="210.7" r="11" fill="transparent"/><circle cx="213.4" cy="210.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1992: 4.7 inches on December 16, 12.6 on April 1</title><circle cx="333.0" cy="163.3" r="11" fill="transparent"/><circle cx="333.0" cy="163.3" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1993: 4.4 inches on December 16, 12.3 on April 1</title><circle cx="315.0" cy="167.7" r="11" fill="transparent"/><circle cx="315.0" cy="167.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1994: 6.0 inches on December 16, 13.4 on April 1</title><circle cx="410.7" cy="151.4" r="11" fill="transparent"/><circle cx="410.7" cy="151.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1995: 2.5 inches on December 16, 8.8 on April 1</title><circle cx="201.4" cy="219.6" r="11" fill="transparent"/><circle cx="201.4" cy="219.6" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1996: 6.9 inches on December 16, 20.3 on April 1</title><circle cx="464.5" cy="49.2" r="11" fill="transparent"/><circle cx="464.5" cy="49.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1997: 6.2 inches on December 16, 14.1 on April 1</title><circle cx="422.6" cy="141.1" r="11" fill="transparent"/><circle cx="422.6" cy="141.1" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1998: 5.4 inches on December 16, 11.6 on April 1</title><circle cx="374.8" cy="178.1" r="11" fill="transparent"/><circle cx="374.8" cy="178.1" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 1999: 1.6 inches on December 16, 7.6 on April 1</title><circle cx="147.6" cy="237.4" r="11" fill="transparent"/><circle cx="147.6" cy="237.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2000: 3.0 inches on December 16, 12.0 on April 1</title><circle cx="231.3" cy="172.2" r="11" fill="transparent"/><circle cx="231.3" cy="172.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2001: 2.9 inches on December 16, 8.8 on April 1</title><circle cx="225.4" cy="219.6" r="11" fill="transparent"/><circle cx="225.4" cy="219.6" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2002: 2.5 inches on December 16, 6.7 on April 1</title><circle cx="201.4" cy="250.7" r="11" fill="transparent"/><circle cx="201.4" cy="250.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2003: 3.4 inches on December 16, 15.6 on April 1</title><circle cx="255.2" cy="118.8" r="11" fill="transparent"/><circle cx="255.2" cy="118.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2004: 2.9 inches on December 16, 6.6 on April 1</title><circle cx="225.4" cy="252.2" r="11" fill="transparent"/><circle cx="225.4" cy="252.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2005: 4.6 inches on December 16, 11.2 on April 1</title><circle cx="327.0" cy="184.0" r="11" fill="transparent"/><circle cx="327.0" cy="184.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2006: 4.6 inches on December 16, 12.7 on April 1</title><circle cx="327.0" cy="161.8" r="11" fill="transparent"/><circle cx="327.0" cy="161.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2007: 5.1 inches on December 16, 15.1 on April 1</title><circle cx="356.9" cy="126.2" r="11" fill="transparent"/><circle cx="356.9" cy="126.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2008: 3.6 inches on December 16, 12.9 on April 1</title><circle cx="267.2" cy="158.8" r="11" fill="transparent"/><circle cx="267.2" cy="158.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2009: 2.4 inches on December 16, 9.8 on April 1</title><circle cx="195.5" cy="204.8" r="11" fill="transparent"/><circle cx="195.5" cy="204.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2010: 4.9 inches on December 16, 11.7 on April 1</title><circle cx="344.9" cy="176.6" r="11" fill="transparent"/><circle cx="344.9" cy="176.6" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2011: 3.8 inches on December 16, 14.3 on April 1</title><circle cx="279.2" cy="138.1" r="11" fill="transparent"/><circle cx="279.2" cy="138.1" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2012: 4.6 inches on December 16, 8.1 on April 1</title><circle cx="327.0" cy="230.0" r="11" fill="transparent"/><circle cx="327.0" cy="230.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2013: 2.1 inches on December 16, 9.2 on April 1</title><circle cx="177.5" cy="213.7" r="11" fill="transparent"/><circle cx="177.5" cy="213.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2014: 3.4 inches on December 16, 17.5 on April 1</title><circle cx="255.2" cy="90.7" r="11" fill="transparent"/><circle cx="255.2" cy="90.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2015: 2.5 inches on December 16, 10.7 on April 1</title><circle cx="201.4" cy="191.4" r="11" fill="transparent"/><circle cx="201.4" cy="191.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2016: 4.2 inches on December 16, 13.9 on April 1</title><circle cx="303.1" cy="144.0" r="11" fill="transparent"/><circle cx="303.1" cy="144.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2017: 4.6 inches on December 16, 13.5 on April 1</title><circle cx="327.0" cy="150.0" r="11" fill="transparent"/><circle cx="327.0" cy="150.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2018: 2.5 inches on December 16, 10.6 on April 1</title><circle cx="201.4" cy="192.9" r="11" fill="transparent"/><circle cx="201.4" cy="192.9" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2019: 4.4 inches on December 16, 12.9 on April 1</title><circle cx="315.0" cy="158.8" r="11" fill="transparent"/><circle cx="315.0" cy="158.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2020: 6.7 inches on December 16, 15.8 on April 1</title><circle cx="452.5" cy="115.9" r="11" fill="transparent"/><circle cx="452.5" cy="115.9" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2021: 2.1 inches on December 16, 13.2 on April 1</title><circle cx="177.5" cy="154.4" r="11" fill="transparent"/><circle cx="177.5" cy="154.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2022: 1.9 inches on December 16, 12.0 on April 1</title><circle cx="165.6" cy="172.2" r="11" fill="transparent"/><circle cx="165.6" cy="172.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2023: 4.0 inches on December 16, 12.8 on April 1</title><circle cx="291.1" cy="160.3" r="11" fill="transparent"/><circle cx="291.1" cy="160.3" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2024: 3.7 inches on December 16, 15.0 on April 1</title><circle cx="273.2" cy="127.7" r="11" fill="transparent"/><circle cx="273.2" cy="127.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2025: 3.9 inches on December 16, 12.3 on April 1</title><circle cx="285.1" cy="167.7" r="11" fill="transparent"/><circle cx="285.1" cy="167.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Winter 2026: 2.2 inches on December 16, 3.2 on April 1</title><circle cx="183.5" cy="302.6" r="11" fill="transparent"/><circle cx="183.5" cy="302.6" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>This winter: 1.5 inches on December 16. Forecast for April 1 is 8.9 inches, 80% range 5.3 to 12.3.</title><circle cx="141.7" cy="218.1" r="7" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="111.7" y="89.2" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">This winter</text><text x="111.7" y="106.2" text-anchor="start" fill="#5C6B63" font-size="12">forecast 8.9</text><line x1="141.7" x2="141.7" y1="118.8" y2="158.8" stroke="#5C6B63"/>
+<text x="578.1" y="87.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Line fitted to</text><text x="578.1" y="104.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">46 past winters</text>
+<text x="321.0" y="394.0" text-anchor="middle" fill="#5C6B63" font-size="13">Snow water on December 16, inches</text>
+<text transform="translate(14,187) rotate(-90)" text-anchor="middle" fill="#5C6B63" font-size="13">April 1, inches</text></svg><figcaption>Niwot, 9,940 feet. Each grey dot is one past winter. Hover for the year.</figcaption></figure><p>Niwot held 1.5 inches of snow water on December 16, 38% of its usual amount and tied for the lowest in 46 winters. The forecast for April 1 is 8.9 inches, which is 74% of usual. The model pulls a bad start most of the way back toward normal, because most of the winter's snow has not fallen yet and mid-December is a weak predictor.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 284" role="img" aria-label="Forecast April 1 snow water with 80 percent range for four stations, against the usual April 1 value. All four forecasts are below usual.">
+<line x1="170.0" x2="170.0" y1="40" y2="240" stroke="#14201A"/>
+<text x="170.0" y="258.0" text-anchor="middle" fill="#5C6B63" font-size="13">0</text>
+<line x1="280.0" x2="280.0" y1="40" y2="240" stroke="#DFE7E2"/>
+<text x="280.0" y="258.0" text-anchor="middle" fill="#5C6B63" font-size="13">6</text>
+<line x1="390.0" x2="390.0" y1="40" y2="240" stroke="#DFE7E2"/>
+<text x="390.0" y="258.0" text-anchor="middle" fill="#5C6B63" font-size="13">12</text>
+<line x1="500.0" x2="500.0" y1="40" y2="240" stroke="#DFE7E2"/>
+<text x="500.0" y="258.0" text-anchor="middle" fill="#5C6B63" font-size="13">18</text>
+<line x1="610.0" x2="610.0" y1="40" y2="240" stroke="#DFE7E2"/>
+<text x="610.0" y="258.0" text-anchor="middle" fill="#5C6B63" font-size="13">24</text>
+<g><title>Berthoud Summit: forecast 16.6 inches, 80% range 12.0 to 21.6. Usual April 1 is 18.2.</title><rect x="0" y="40.0" width="760" height="50" fill="transparent"/><text x="156.0" y="69.5" text-anchor="end" fill="#14201A" font-size="13">Berthoud Summit</text>
+<line x1="390.0" x2="566.0" y1="65.0" y2="65.0" stroke="#1E5B45" stroke-width="6" stroke-linecap="round" stroke-opacity=".3"/><circle cx="474.3" cy="65.0" r="7" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<line x1="503.7" x2="503.7" y1="52.0" y2="78.0" stroke="#9A6534" stroke-width="3" stroke-linecap="round"/>
+<text x="624.0" y="62.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">16.6 in</text><text x="624.0" y="79.0" text-anchor="start" fill="#5C6B63" font-size="12">12.0 to 21.6</text></g>
+<g><title>Loveland Basin: forecast 14.7 inches, 80% range 11.1 to 17.9. Usual April 1 is 18.3.</title><rect x="0" y="90.0" width="760" height="50" fill="transparent"/><text x="156.0" y="119.5" text-anchor="end" fill="#14201A" font-size="13">Loveland Basin</text>
+<line x1="373.5" x2="498.2" y1="115.0" y2="115.0" stroke="#1E5B45" stroke-width="6" stroke-linecap="round" stroke-opacity=".3"/><circle cx="439.5" cy="115.0" r="7" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<line x1="505.5" x2="505.5" y1="102.0" y2="128.0" stroke="#9A6534" stroke-width="3" stroke-linecap="round"/>
+<text x="624.0" y="112.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">14.7 in</text><text x="624.0" y="129.0" text-anchor="start" fill="#5C6B63" font-size="12">11.1 to 17.9</text></g>
+<g><title>Copper Mountain: forecast 11.3 inches, 80% range 8.6 to 14.3. Usual April 1 is 14.0.</title><rect x="0" y="140.0" width="760" height="50" fill="transparent"/><text x="156.0" y="169.5" text-anchor="end" fill="#14201A" font-size="13">Copper Mountain</text>
+<line x1="327.7" x2="432.2" y1="165.0" y2="165.0" stroke="#1E5B45" stroke-width="6" stroke-linecap="round" stroke-opacity=".3"/><circle cx="377.2" cy="165.0" r="7" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<line x1="426.7" x2="426.7" y1="152.0" y2="178.0" stroke="#9A6534" stroke-width="3" stroke-linecap="round"/>
+<text x="624.0" y="162.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">11.3 in</text><text x="624.0" y="179.0" text-anchor="start" fill="#5C6B63" font-size="12">8.6 to 14.3</text></g>
+<g><title>Niwot: forecast 8.9 inches, 80% range 5.3 to 12.3. Usual April 1 is 12.0.</title><rect x="0" y="190.0" width="760" height="50" fill="transparent"/><text x="156.0" y="219.5" text-anchor="end" fill="#14201A" font-size="13">Niwot</text>
+<line x1="267.2" x2="395.5" y1="215.0" y2="215.0" stroke="#1E5B45" stroke-width="6" stroke-linecap="round" stroke-opacity=".3"/><circle cx="333.2" cy="215.0" r="7" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<line x1="390.0" x2="390.0" y1="202.0" y2="228.0" stroke="#9A6534" stroke-width="3" stroke-linecap="round"/>
+<text x="624.0" y="212.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">8.9 in</text><text x="624.0" y="229.0" text-anchor="start" fill="#5C6B63" font-size="12">5.3 to 12.3</text></g>
+<text x="503.7" y="28.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">Usual April 1</text>
+<text x="390.0" y="280.0" text-anchor="middle" fill="#5C6B63" font-size="13">April 1, 2027 snow water in inches. Dot is the forecast, bar is the 80% range.</text></svg></figure><div class="tablewrap"><table><thead><tr><th>Station</th><th>December 16, share of usual</th><th>Forecast April 1</th><th>80% range</th><th>Usual April 1</th></tr></thead><tbody><tr><td>Berthoud Summit</td><td>76%</td><td>16.6 in</td><td>12.0 to 21.6</td><td>18.2</td></tr><tr><td>Loveland Basin</td><td>66%</td><td>14.7 in</td><td>11.1 to 17.9</td><td>18.3</td></tr><tr><td>Copper Mountain</td><td>59%</td><td>11.3 in</td><td>8.6 to 14.3</td><td>14.0</td></tr><tr><td>Niwot</td><td>38%</td><td>8.9 in</td><td>5.3 to 12.3</td><td>12.0</td></tr></tbody></table></div><p>Every station is forecast below average. An average winter is still inside the range at three of the four, though only just at Copper Mountain and Niwot.</p>
+<p class="tnote">This page will be updated with the actual April 1 readings.</p>
+<h2 class="sub">A check that does not use the model</h2>
+<p>The nine slowest starts at Niwot before this one, and how each turned out:</p>
+<div class="tablewrap"><table><thead><tr><th>Winter</th><th>December 16</th><th>April 1</th><th>Season peak</th></tr></thead><tbody><tr><td>1981</td><td>1.5</td><td>7.1</td><td>7.6</td></tr><tr><td>1999</td><td>1.6</td><td>7.6</td><td>14.7</td></tr><tr><td>2022</td><td>1.9</td><td>12.0</td><td>12.7</td></tr><tr><td>2021</td><td>2.1</td><td>13.2</td><td>15.0</td></tr><tr><td>2013</td><td>2.1</td><td>9.2</td><td>16.7</td></tr><tr><td>2026</td><td>2.2</td><td>3.2</td><td>8.3</td></tr><tr><td>2009</td><td>2.4</td><td>9.8</td><td>16.0</td></tr><tr><td>2002</td><td>2.5</td><td>6.7</td><td>7.0</td></tr><tr><td>1995</td><td>2.5</td><td>8.8</td><td>18.1</td></tr></tbody></table></div><p>They averaged 8.6 inches on April 1, against a forecast of 8.9. Seven of the nine landed inside the 80% range. Slow starts have produced everything from 3.2 inches to 13.2, and 1995 and 2013 went on to large peaks later in the spring.</p>
+<dl class="facts"><div><dt>Limits</dt><dd>Niwot is at the edge of the data, so the line is stretched to the end of what it was fitted on. The four stations sit within about 50 miles of each other and share the same storms, so this is one bet on the winter and not four. The range is built from the same past misses it describes, which makes it slightly optimistic.</dd></div><div><dt>What it leaves out</dt><dd>Only the current snowpack goes in. No weather outlook, no El Niño signal, no soil moisture. Operational forecasts use all of those. This is the simplest forecast that can be scored, and the point is knowing how much to trust it.</dd></div><div><dt>Why April 1 can mislead</dt><dd>In 2026 Niwot peaked at 8.3 inches and had melted to 3.2 by April 1. A warm March makes the benchmark understate the winter.</dd></div></dl><p class="tnote">Data: USDA Natural Resources Conservation Service, SNOTEL network. Recent readings are provisional and subject to revision.</p>
+<p class="next">Next project: <a href="housing.html">Which ZIP codes outrun their metro?</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>
