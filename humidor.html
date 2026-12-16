@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the humidor fix Coors Field?, Foster Sicotte</title>
+<meta name="description" content="Measuring what the Rockies&#x27; humidor did to scoring, using 38,000 games and a comparison group.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>Did the humidor fix Coors Field?</h1>
+<p class="case-what">Measuring what the Rockies' humidor did to scoring, using 38,000 games and a comparison group.</p>
+<div class="case-meta"><p class="chips"><span>Difference in differences</span><span>Placebo test</span><span>Causal inference</span><span>SQL</span><span>BigQuery</span></p></div>
+<p class="lede">Coors Field was the easiest place in baseball to score. In 2002 the Rockies started storing game balls in a humidor. Did scoring come down, by how much, and how sure can anyone be that the humidor did it?</p>
+<dl class="facts"><div><dt>Data</dt><dd>Every major league game from 1995 to 2010: 38,131 games, 1,288 of them at Coors Field. The game logs come from Retrosheet, which publishes them free.</dd></div><div><dt>Approach</dt><dd>Difference in differences. Compare Coors Field games with the same team's road games, before and after 2002, then run the same comparison on the other 29 teams to see whether a change this size happens by itself.</dd></div><div><dt>Tools</dt><dd>Five SQL queries in BigQuery. No modeling library, just grouped averages and one standard error.</dd></div></dl><h2 class="sub">Why the humidor exists</h2>
+<p>Denver's air is thin and dry. Thin air lets a batted ball carry farther, and a ball that dries out gets lighter and bouncier. Starting in 2002 the Rockies kept game balls in a climate-controlled chamber, which <a href="https://www.mlb.com/news/rockies-humidor-stories">MLB.com</a> describes as held at 70 degrees and 50% humidity.</p>
+<h2 class="sub">What to compare against</h2>
+<p>Comparing Coors Field before and after 2002 is not enough by itself. Scoring across baseball moved in these years, from 10.3 runs a game in 2000 to 9.2 in 2002, so some drop at Coors Field would have happened anyway.</p>
+<p>The fix is a comparison group that shares everything except the ballpark: the Rockies' own road games. Same hitters, same pitchers, same seasons, same league trends. Whatever changes at home and not on the road belongs to the park.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 380" role="img" aria-label="Runs per game by season, 1995 to 2010. Coors Field games fall from about 14 before 2002 to about 10.5 by 2010. Rockies road games stay near 9 throughout.">
+<line x1="44" x2="610" y1="336.0" y2="336.0" stroke="#DFE7E2"/>
+<text x="34.0" y="340.5" text-anchor="end" fill="#5C6B63" font-size="13">6</text>
+<line x1="44" x2="610" y1="276.8" y2="276.8" stroke="#DFE7E2"/>
+<text x="34.0" y="281.3" text-anchor="end" fill="#5C6B63" font-size="13">8</text>
+<line x1="44" x2="610" y1="217.6" y2="217.6" stroke="#DFE7E2"/>
+<text x="34.0" y="222.1" text-anchor="end" fill="#5C6B63" font-size="13">10</text>
+<line x1="44" x2="610" y1="158.4" y2="158.4" stroke="#DFE7E2"/>
+<text x="34.0" y="162.9" text-anchor="end" fill="#5C6B63" font-size="13">12</text>
+<line x1="44" x2="610" y1="99.2" y2="99.2" stroke="#DFE7E2"/>
+<text x="34.0" y="103.7" text-anchor="end" fill="#5C6B63" font-size="13">14</text>
+<line x1="44" x2="610" y1="40.0" y2="40.0" stroke="#DFE7E2"/>
+<text x="34.0" y="44.5" text-anchor="end" fill="#5C6B63" font-size="13">16</text>
+<text x="44.0" y="358.0" text-anchor="middle" fill="#5C6B63" font-size="13">1995</text>
+<text x="232.7" y="358.0" text-anchor="middle" fill="#5C6B63" font-size="13">2000</text>
+<text x="421.3" y="358.0" text-anchor="middle" fill="#5C6B63" font-size="13">2005</text>
+<text x="610.0" y="358.0" text-anchor="middle" fill="#5C6B63" font-size="13">2010</text>
+<line x1="289.3" x2="289.3" y1="30" y2="336" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
+<text x="297.3" y="26.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Humidor in use from 2002</text>
+<polygon points="44.0,112.8 81.7,69.0 119.5,131.5 157.2,136.8 194.9,75.8 232.7,88.2 270.4,117.0 308.1,152.2 345.9,160.2 383.6,138.0 421.3,185.3 459.1,196.0 496.8,198.1 534.5,209.9 572.3,205.5 610.0,200.1 610.0,283.6 572.3,266.4 534.5,243.9 496.8,241.6 459.1,237.4 421.3,256.4 383.6,247.5 345.9,229.4 308.1,262.6 270.4,241.6 232.7,257.6 194.9,244.5 157.2,276.2 119.5,226.8 81.7,254.9 44.0,269.7" fill="#1E5B45" fill-opacity=".07"/>
+<polyline points="44.0,269.7 81.7,254.9 119.5,226.8 157.2,276.2 194.9,244.5 232.7,257.6 270.4,241.6 308.1,262.6 345.9,229.4 383.6,247.5 421.3,256.4 459.1,237.4 496.8,241.6 534.5,243.9 572.3,266.4 610.0,283.6" fill="none" stroke="#9A6534" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="44.0" cy="269.7" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="81.7" cy="254.9" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="119.5" cy="226.8" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="157.2" cy="276.2" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="194.9" cy="244.5" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="232.7" cy="257.6" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="270.4" cy="241.6" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="308.1" cy="262.6" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="345.9" cy="229.4" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="383.6" cy="247.5" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="421.3" cy="256.4" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="459.1" cy="237.4" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="496.8" cy="241.6" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="534.5" cy="243.9" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="572.3" cy="266.4" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/><circle cx="610.0" cy="283.6" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<polyline points="44.0,112.8 81.7,69.0 119.5,131.5 157.2,136.8 194.9,75.8 232.7,88.2 270.4,117.0 308.1,152.2 345.9,160.2 383.6,138.0 421.3,185.3 459.1,196.0 496.8,198.1 534.5,209.9 572.3,205.5 610.0,200.1" fill="none" stroke="#1E5B45" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="44.0" cy="112.8" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="81.7" cy="69.0" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="119.5" cy="131.5" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="157.2" cy="136.8" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="194.9" cy="75.8" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="232.7" cy="88.2" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="270.4" cy="117.0" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="308.1" cy="152.2" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="345.9" cy="160.2" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="383.6" cy="138.0" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="421.3" cy="185.3" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="459.1" cy="196.0" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="496.8" cy="198.1" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="534.5" cy="209.9" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="572.3" cy="205.5" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><circle cx="610.0" cy="200.1" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<text x="624.0" y="201.1" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Coors Field</text><text x="624.0" y="218.1" text-anchor="start" fill="#5C6B63" font-size="12">10.6 runs in 2010</text>
+<text x="624.0" y="284.6" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Rockies road games</text><text x="624.0" y="301.6" text-anchor="start" fill="#5C6B63" font-size="12">7.8 runs in 2010</text>
+<g class="hov"><title>1995: Coors Field 13.54, road 8.24, gap 5.30 runs per game</title><rect x="25.1" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>1996: Coors Field 15.02, road 8.74, gap 6.28 runs per game</title><rect x="62.9" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>1997: Coors Field 12.91, road 9.69, gap 3.22 runs per game</title><rect x="100.6" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>1998: Coors Field 12.73, road 8.02, gap 4.71 runs per game</title><rect x="138.3" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>1999: Coors Field 14.79, road 9.09, gap 5.70 runs per game</title><rect x="176.1" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2000: Coors Field 14.37, road 8.65, gap 5.72 runs per game</title><rect x="213.8" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2001: Coors Field 13.40, road 9.19, gap 4.21 runs per game</title><rect x="251.5" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2002: Coors Field 12.21, road 8.48, gap 3.73 runs per game</title><rect x="289.3" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2003: Coors Field 11.94, road 9.60, gap 2.34 runs per game</title><rect x="327.0" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2004: Coors Field 12.69, road 8.99, gap 3.70 runs per game</title><rect x="364.7" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2005: Coors Field 11.09, road 8.69, gap 2.40 runs per game</title><rect x="402.5" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2006: Coors Field 10.73, road 9.33, gap 1.40 runs per game</title><rect x="440.2" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2007: Coors Field 10.66, road 9.19, gap 1.47 runs per game</title><rect x="477.9" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2008: Coors Field 10.26, road 9.11, gap 1.15 runs per game</title><rect x="515.7" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2009: Coors Field 10.41, road 8.35, gap 2.06 runs per game</title><rect x="553.4" y="40" width="37.7" height="296" fill="transparent"/></g>
+<g class="hov"><title>2010: Coors Field 10.59, road 7.77, gap 2.82 runs per game</title><rect x="591.1" y="40" width="37.7" height="296" fill="transparent"/></g>
+<text x="327.0" y="376.0" text-anchor="middle" fill="#5C6B63" font-size="13">Runs per game, both teams combined</text></svg><figcaption>The shaded area is the gap between home and road. Hover over a season for its numbers.</figcaption></figure><p>Road scoring stays near 9 runs a game for all sixteen seasons. Coors Field sits five runs above it through 2001, then closes most of the distance.</p>
+<h2 class="sub">The estimate</h2>
+<div class="tablewrap"><table><thead><tr><th>Runs per game</th><th>Coors Field</th><th>Rockies road games</th><th>Gap</th></tr></thead><tbody><tr><td>1995 to 2001</td><td>13.83</td><td>8.81</td><td>5.02</td></tr><tr><td>2002 to 2010</td><td>11.17</td><td>8.83</td><td>2.34</td></tr><tr><td>Change</td><td>−2.66</td><td>+0.02</td><td>−2.68</td></tr></tbody></table></div><p>Scoring at Coors Field fell by 2.68 runs a game relative to the road. With about 560 games in each of the earlier cells and 730 in the later ones, the plausible range is 1.9 to 3.4 runs. Zero is nowhere near it.</p>
+<p>Home runs tell the same story: 0.75 fewer per game, with a range of 0.5 to 1.0.</p>
+<p>The road games barely moved, so in this case the simple before and after would have given nearly the same number. The comparison still earns its place, because it rules out the league-wide explanations. Whatever happened, it happened in Denver.</p>
+<pre><code>SELECT
+  IF(season &lt; 2002, &#x27;before&#x27;, &#x27;after&#x27;)    AS period,
+  IF(home_team = &#x27;COL&#x27;, &#x27;coors&#x27;, &#x27;road&#x27;)  AS site,
+  COUNT(*)                                AS games,
+  ROUND(AVG(visitor_runs + home_runs), 2)    AS runs_per_game,
+  ROUND(STDDEV(visitor_runs + home_runs), 2) AS runs_sd
+FROM `BASEBALL.games`
+WHERE home_team = &#x27;COL&#x27; OR visitor_team = &#x27;COL&#x27;
+GROUP BY period, site
+ORDER BY period DESC, site</code></pre>
+<p class="tnote">Four rows come back: Coors Field and road, before and after. The estimate is the after gap minus the before gap. The range is 1.96 standard errors either side, with the standard error built from the four standard deviations and game counts.</p>
+<h2 class="sub">Could this be ordinary drift?</h2>
+<p>Parks change. Teams move, fences move, and fifteen years of chance adds up. So I ran the identical comparison for every team, pretending each one got a humidor in 2002. If a 2.7 run swing were common, the Coors Field result would mean little.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 230" role="img" aria-label="Change in the home and road scoring gap after 2002 for all 30 teams. Colorado is at minus 2.68. The other 29 teams fall between minus 0.81 and plus 1.18.">
+<line x1="40.0" x2="40.0" y1="44" y2="186" stroke="#DFE7E2"/>
+<text x="40.0" y="206.0" text-anchor="middle" fill="#5C6B63" font-size="13">−3</text>
+<line x1="191.1" x2="191.1" y1="44" y2="186" stroke="#DFE7E2"/>
+<text x="191.1" y="206.0" text-anchor="middle" fill="#5C6B63" font-size="13">−2</text>
+<line x1="342.2" x2="342.2" y1="44" y2="186" stroke="#DFE7E2"/>
+<text x="342.2" y="206.0" text-anchor="middle" fill="#5C6B63" font-size="13">−1</text>
+<line x1="493.3" x2="493.3" y1="44" y2="186" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
+<text x="493.3" y="206.0" text-anchor="middle" fill="#5C6B63" font-size="13">0</text>
+<line x1="644.4" x2="644.4" y1="44" y2="186" stroke="#DFE7E2"/>
+<text x="644.4" y="206.0" text-anchor="middle" fill="#5C6B63" font-size="13">+1</text>
+<text x="493.3" y="34.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">No change</text>
+<g><title>Colorado: -2.68 runs per game</title><circle cx="88.4" cy="118.0" r="14" fill="transparent"/><circle cx="88.4" cy="118.0" r="9" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Anaheim: -0.81 runs per game</title><circle cx="370.9" cy="118.0" r="14" fill="transparent"/><circle cx="370.9" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Minnesota: -0.81 runs per game</title><circle cx="370.9" cy="135.0" r="14" fill="transparent"/><circle cx="370.9" cy="135.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Cleveland: -0.77 runs per game</title><circle cx="377.0" cy="101.0" r="14" fill="transparent"/><circle cx="377.0" cy="101.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Tampa Bay: -0.67 runs per game</title><circle cx="392.1" cy="118.0" r="14" fill="transparent"/><circle cx="392.1" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Seattle: -0.48 runs per game</title><circle cx="420.8" cy="118.0" r="14" fill="transparent"/><circle cx="420.8" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>St. Louis: -0.47 runs per game</title><circle cx="422.3" cy="135.0" r="14" fill="transparent"/><circle cx="422.3" cy="135.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Milwaukee: -0.43 runs per game</title><circle cx="428.4" cy="101.0" r="14" fill="transparent"/><circle cx="428.4" cy="101.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Pittsburgh: -0.36 runs per game</title><circle cx="438.9" cy="118.0" r="14" fill="transparent"/><circle cx="438.9" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Detroit: -0.30 runs per game</title><circle cx="448.0" cy="135.0" r="14" fill="transparent"/><circle cx="448.0" cy="135.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Philadelphia: -0.28 runs per game</title><circle cx="451.0" cy="101.0" r="14" fill="transparent"/><circle cx="451.0" cy="101.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>San Diego: -0.23 runs per game</title><circle cx="458.6" cy="118.0" r="14" fill="transparent"/><circle cx="458.6" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Atlanta: -0.20 runs per game</title><circle cx="463.1" cy="152.0" r="14" fill="transparent"/><circle cx="463.1" cy="152.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Toronto: -0.04 runs per game</title><circle cx="487.3" cy="118.0" r="14" fill="transparent"/><circle cx="487.3" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Kansas City: +0.18 runs per game</title><circle cx="520.5" cy="118.0" r="14" fill="transparent"/><circle cx="520.5" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Cincinnati: +0.23 runs per game</title><circle cx="528.1" cy="135.0" r="14" fill="transparent"/><circle cx="528.1" cy="135.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Oakland: +0.25 runs per game</title><circle cx="531.1" cy="101.0" r="14" fill="transparent"/><circle cx="531.1" cy="101.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Texas: +0.30 runs per game</title><circle cx="538.7" cy="118.0" r="14" fill="transparent"/><circle cx="538.7" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Boston: +0.32 runs per game</title><circle cx="541.7" cy="152.0" r="14" fill="transparent"/><circle cx="541.7" cy="152.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>New York Yankees: +0.35 runs per game</title><circle cx="546.2" cy="135.0" r="14" fill="transparent"/><circle cx="546.2" cy="135.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>New York Mets: +0.37 runs per game</title><circle cx="549.2" cy="101.0" r="14" fill="transparent"/><circle cx="549.2" cy="101.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Houston: +0.44 runs per game</title><circle cx="559.8" cy="118.0" r="14" fill="transparent"/><circle cx="559.8" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Montreal: +0.53 runs per game</title><circle cx="573.4" cy="135.0" r="14" fill="transparent"/><circle cx="573.4" cy="135.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Florida: +0.54 runs per game</title><circle cx="574.9" cy="101.0" r="14" fill="transparent"/><circle cx="574.9" cy="101.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Chicago Cubs: +0.63 runs per game</title><circle cx="588.5" cy="118.0" r="14" fill="transparent"/><circle cx="588.5" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Arizona: +0.83 runs per game</title><circle cx="618.8" cy="118.0" r="14" fill="transparent"/><circle cx="618.8" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Baltimore: +0.83 runs per game</title><circle cx="618.8" cy="135.0" r="14" fill="transparent"/><circle cx="618.8" cy="135.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Los Angeles Dodgers: +0.88 runs per game</title><circle cx="626.3" cy="101.0" r="14" fill="transparent"/><circle cx="626.3" cy="101.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Chicago White Sox: +1.03 runs per game</title><circle cx="649.0" cy="118.0" r="14" fill="transparent"/><circle cx="649.0" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>San Francisco: +1.18 runs per game</title><circle cx="671.6" cy="118.0" r="14" fill="transparent"/><circle cx="671.6" cy="118.0" r="7" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="88.4" y="96.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">Colorado</text><text x="88.4" y="148.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">−2.68</text>
+<text x="522.0" y="182.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">The other 29 teams</text>
+<text x="380.0" y="226.0" text-anchor="middle" fill="#5C6B63" font-size="13">Change in the home minus road gap, runs per game, 2002 to 2010 against 1995 to 2001</text></svg><figcaption>One dot per team. Several of the larger shifts belong to teams that opened new ballparks in these years.</figcaption></figure><p>It is not common. The other 29 teams land between −0.8 and +1.2. Colorado's change is more than three times the largest drop anywhere else.</p>
+<h2 class="sub">What this cannot say</h2>
+<p>The gap did not fall once and stay put. It kept sliding for several years.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 300" role="img" aria-label="Gap between Coors Field and road scoring by season. It averages 5.0 runs from 1995 to 2001, drops to 3.7 and 2.3 in 2002 and 2003, and reaches 1.2 by 2008.">
+<line x1="44" x2="736" y1="256.0" y2="256.0" stroke="#14201A"/>
+<text x="34.0" y="260.5" text-anchor="end" fill="#5C6B63" font-size="13">0</text>
+<line x1="44" x2="736" y1="191.4" y2="191.4" stroke="#DFE7E2"/>
+<text x="34.0" y="195.9" text-anchor="end" fill="#5C6B63" font-size="13">2</text>
+<line x1="44" x2="736" y1="126.9" y2="126.9" stroke="#DFE7E2"/>
+<text x="34.0" y="131.4" text-anchor="end" fill="#5C6B63" font-size="13">4</text>
+<line x1="44" x2="736" y1="62.3" y2="62.3" stroke="#DFE7E2"/>
+<text x="34.0" y="66.8" text-anchor="end" fill="#5C6B63" font-size="13">6</text>
+<g><title>1995: Coors Field games had 5.30 more runs than road games</title><rect x="44.0" y="30" width="43.2" height="226" fill="transparent"/><path d="M48.0,256.0 V88.9 q0,-4 4,-4 H79.2 q4,0 4,4 V256.0 Z" fill="#A8B5AE"/></g>
+<text x="65.6" y="278.0" text-anchor="middle" fill="#5C6B63" font-size="13">1995</text>
+<g><title>1996: Coors Field games had 6.28 more runs than road games</title><rect x="87.2" y="30" width="43.2" height="226" fill="transparent"/><path d="M91.2,256.0 V57.2 q0,-4 4,-4 H122.5 q4,0 4,4 V256.0 Z" fill="#A8B5AE"/></g>
+<g><title>1997: Coors Field games had 3.22 more runs than road games</title><rect x="130.5" y="30" width="43.2" height="226" fill="transparent"/><path d="M134.5,256.0 V156.0 q0,-4 4,-4 H165.8 q4,0 4,4 V256.0 Z" fill="#A8B5AE"/></g>
+<g><title>1998: Coors Field games had 4.71 more runs than road games</title><rect x="173.8" y="30" width="43.2" height="226" fill="transparent"/><path d="M177.8,256.0 V107.9 q0,-4 4,-4 H209.0 q4,0 4,4 V256.0 Z" fill="#A8B5AE"/></g>
+<g><title>1999: Coors Field games had 5.70 more runs than road games</title><rect x="217.0" y="30" width="43.2" height="226" fill="transparent"/><path d="M221.0,256.0 V76.0 q0,-4 4,-4 H252.2 q4,0 4,4 V256.0 Z" fill="#A8B5AE"/></g>
+<g><title>2000: Coors Field games had 5.72 more runs than road games</title><rect x="260.2" y="30" width="43.2" height="226" fill="transparent"/><path d="M264.2,256.0 V75.3 q0,-4 4,-4 H295.5 q4,0 4,4 V256.0 Z" fill="#A8B5AE"/></g>
+<text x="281.9" y="278.0" text-anchor="middle" fill="#5C6B63" font-size="13">2000</text>
+<g><title>2001: Coors Field games had 4.21 more runs than road games</title><rect x="303.5" y="30" width="43.2" height="226" fill="transparent"/><path d="M307.5,256.0 V124.1 q0,-4 4,-4 H338.8 q4,0 4,4 V256.0 Z" fill="#A8B5AE"/></g>
+<g><title>2002: Coors Field games had 3.73 more runs than road games</title><rect x="346.8" y="30" width="43.2" height="226" fill="transparent"/><path d="M350.8,256.0 V139.6 q0,-4 4,-4 H382.0 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<text x="368.4" y="278.0" text-anchor="middle" fill="#5C6B63" font-size="13">2002</text>
+<g><title>2003: Coors Field games had 2.34 more runs than road games</title><rect x="390.0" y="30" width="43.2" height="226" fill="transparent"/><path d="M394.0,256.0 V184.5 q0,-4 4,-4 H425.2 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<g><title>2004: Coors Field games had 3.70 more runs than road games</title><rect x="433.2" y="30" width="43.2" height="226" fill="transparent"/><path d="M437.2,256.0 V140.5 q0,-4 4,-4 H468.5 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<g><title>2005: Coors Field games had 2.40 more runs than road games</title><rect x="476.5" y="30" width="43.2" height="226" fill="transparent"/><path d="M480.5,256.0 V182.5 q0,-4 4,-4 H511.8 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<text x="498.1" y="278.0" text-anchor="middle" fill="#5C6B63" font-size="13">2005</text>
+<g><title>2006: Coors Field games had 1.40 more runs than road games</title><rect x="519.8" y="30" width="43.2" height="226" fill="transparent"/><path d="M523.8,256.0 V214.8 q0,-4 4,-4 H555.0 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<g><title>2007: Coors Field games had 1.47 more runs than road games</title><rect x="563.0" y="30" width="43.2" height="226" fill="transparent"/><path d="M567.0,256.0 V212.5 q0,-4 4,-4 H598.2 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<g><title>2008: Coors Field games had 1.15 more runs than road games</title><rect x="606.2" y="30" width="43.2" height="226" fill="transparent"/><path d="M610.2,256.0 V222.9 q0,-4 4,-4 H641.5 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<g><title>2009: Coors Field games had 2.06 more runs than road games</title><rect x="649.5" y="30" width="43.2" height="226" fill="transparent"/><path d="M653.5,256.0 V193.5 q0,-4 4,-4 H684.8 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<g><title>2010: Coors Field games had 2.82 more runs than road games</title><rect x="692.8" y="30" width="43.2" height="226" fill="transparent"/><path d="M696.8,256.0 V169.0 q0,-4 4,-4 H728.0 q4,0 4,4 V256.0 Z" fill="#1E5B45"/></g>
+<text x="714.4" y="278.0" text-anchor="middle" fill="#5C6B63" font-size="13">2010</text>
+<line x1="46.0" x2="344.8" y1="93.9" y2="93.9" stroke="#14201A" stroke-dasharray="4 4" stroke-width="1.5"/>
+<line x1="348.8" x2="734.0" y1="180.5" y2="180.5" stroke="#14201A" stroke-dasharray="4 4" stroke-width="1.5"/>
+<text x="340.8" y="42.9" text-anchor="end" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">Before: 5.0 average</text>
+<text x="732.0" y="117.2" text-anchor="end" fill="#14201A" font-size="13" font-weight="600" stroke="#F4F8F5" stroke-width="5" paint-order="stroke">With the humidor: 2.3 average</text>
+<text x="390.0" y="296.0" text-anchor="middle" fill="#5C6B63" font-size="13">Extra runs per game at Coors Field compared with Rockies road games</text></svg><figcaption>Grey bars are seasons before the humidor, green bars are seasons with it.</figcaption></figure><p>In 2000 and 2001 the gap averaged 5.0 runs. In 2002 and 2003 it averaged 3.0, so 2 runs came off at once, which fits a change in the baseballs. By 2006 to 2008 it was down to 1.3. That second drop of 1.7 runs took four more years, and a one-time change to the baseballs does not obviously explain it.</p>
+<dl class="facts"><div><dt>What else changed</dt><dd>The storage itself may have been tightened: a <a href="https://www.espn.com/mlb/s/2002/0509/1380602.html">2002 ESPN report</a> put the chamber at 40% humidity, and later accounts say 50%. League drug testing began in 2003, with suspensions from 2005. If that cut power hitting, a park that rewards fly balls could have lost more than most. The Rockies also built different rosters in the later years. This method cannot separate causes that all arrived at Coors Field in the same period.</dd></div><div><dt>What holds up</dt><dd>Scoring at Coors Field fell by about 2.7 runs a game relative to the same team's road games, more than half of it immediately, and no other park came close. The humidor is the leading explanation. It is not proven to be the only one.</dd></div><div><dt>Limits</dt><dd>The range treats each game as independent, which is a simplification. Road games are a good comparison group and not a perfect one, since the road schedule shifts a little each year. And 2009 and 2010 tick back up to 2.1 and 2.8, a reminder that single seasons are noisy.</dd></div></dl><p class="tnote">The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>.</p>
+<p class="next">Next project: <a href="housing.html">Which ZIP codes outrun their metro?</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>
