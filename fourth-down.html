@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourth down calculator, Foster Sicotte</title>
+<meta name="description" content="Enter any fourth down and get the call, from a win probability model built on 13 NFL seasons.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>Fourth down calculator</h1>
+<p class="case-what">Enter any fourth down and get the call, from a win probability model built on 13 NFL seasons.</p>
+<div class="case-meta"><p class="chips"><span>Win probability model</span><span>Logistic regression</span><span>Backtesting</span><span>BigQuery ML</span><span>SQL</span><span>JavaScript</span></p></div>
+<dl class="brief"><div><dt>Question</dt><dd class="q">It is fourth down. Should the team go for it, kick, or punt?</dd></div><div><dt>Answer</dt><dd>It depends on the score, the clock, and the spot, so the answer is a calculator: enter any fourth down below. Run over 49,723 real ones, it agrees with coaches 70% of the time, and nearly all the disagreement is coaches kicking when the numbers say go. That gap is closing: on the clear cases teams went 32% of the time in 2014 and 67% in 2025.</dd></div><div><dt>How</dt><dd>A win probability model trained in BigQuery on 13 seasons and tested on seasons it never saw, plus curves for conversions, field goals, and punts.</dd></div></dl>
+<div class="sim fd">
+<p class="fd-presets"><span>Try one:</span>
+<button type="button" data-pre="a">4th and 1 at midfield</button>
+<button type="button" data-pre="b">Down 4, two minutes left</button>
+<button type="button" data-pre="c">Up 6 at the goal line</button>
+<button type="button" data-pre="d">Up 5 at the goal line</button>
+<button type="button" data-pre="e">Goal line, first quarter</button></p>
+<div class="fd-in"><label class="fd-f"><span>Your score</span><input id="fd-us" type="number" min="0" max="99" value="0" inputmode="numeric"></label><label class="fd-f"><span>Their score</span><input id="fd-them" type="number" min="0" max="99" value="0" inputmode="numeric"></label><label class="fd-f"><span>Quarter</span><select id="fd-q"><option value="1">1st</option><option value="2" selected>2nd</option><option value="3">3rd</option><option value="4">4th</option></select></label><label class="fd-f"><span>Time left in quarter</span><span class="fd-time"><input id="fd-min" type="number" min="0" max="15" value="10" inputmode="numeric" aria-label="Minutes"><b>:</b><input id="fd-sec" type="number" min="0" max="59" value="0" inputmode="numeric" aria-label="Seconds"></span></label><label class="fd-f wide"><span>Ball on</span><span class="fd-time"><select id="fd-side"><option value="own" selected>Your own</option><option value="opp">Their</option></select><input id="fd-line" type="number" min="1" max="50" value="50" inputmode="numeric" aria-label="Yard line"></span></label><label class="fd-f"><span>Yards to go</span><input id="fd-ytg" type="number" min="1" max="30" value="1" inputmode="numeric"></label><label class="fd-f"><span>Your timeouts</span><select id="fd-to1"><option value="3" selected>3</option><option value="2">2</option><option value="1">1</option><option value="0">0</option></select></label><label class="fd-f"><span>Their timeouts</span><select id="fd-to2"><option value="3" selected>3</option><option value="2">2</option><option value="1">1</option><option value="0">0</option></select></label><label class="fd-f"><span>Favored by (points)</span><input id="fd-spread" type="number" min="-20" max="20" step="0.5" value="0" inputmode="decimal"></label></div>
+<div class="fd-out" aria-live="polite">
+<p class="fd-sit" id="fd-sit"></p>
+<p class="fd-call" id="fd-call"></p>
+<div id="fd-bars"></div>
+<p class="fd-barnote">Bars show your chance of winning the game after each choice.</p>
+<ul id="fd-detail"></ul>
+</div>
+<div class="fd-mapwrap">
+<p class="fd-maptitle">The best call for every fourth down at this score and time</p>
+<p class="fd-legend"><span><i style="background:#1E5B45"></i>Go for it</span><span><i style="background:#9A6534"></i>Field goal</span><span><i style="background:#A8B5AE"></i>Punt</span><span><i style="background:#86A89B"></i>Lighter shade: too close to call</span></p>
+<svg id="fd-map" viewBox="0 0 720 250" role="img" aria-label="Grid of field position against yards to go, colored by the best call"></svg>
+<p class="tnote">The circle marks the situation you entered. Change the score or clock and the whole map moves.</p>
+</div>
+</div><p class="tnote">Every number comes from league averages. It does not know your quarterback, the weather, or who is hurt. The break-even line is there so you can apply your own read.</p>
+<h2 class="sub">How it decides</h2>
+<p>A fourth down has three choices, and each one leads somewhere. The calculator works out your chance of winning the game from each place you could end up, then weights those by how likely each outcome is.</p>
+<dl class="facts"><div><dt>Go for it</dt><dd>Chance you convert, times your win chance with a fresh set of downs. Plus the chance you fail, times your win chance with the other team taking over at that spot.</dd></div><div><dt>Field goal</dt><dd>Chance the kick is good, times your win chance up three more and kicking off. Plus the chance it misses, times your win chance with them taking over.</dd></div><div><dt>Punt</dt><dd>Your win chance with the other team starting where a typical punt from that spot lands.</dd></div></dl><p>That takes four pieces, each built in SQL from 616,233 plays across 13 seasons: a win probability model, a conversion curve, a field goal curve, and a punt table.</p>
+<h2 class="sub">Piece one: the chance of winning from any situation</h2>
+<p>The model takes the score, the clock, field position, down and distance, timeouts, and the betting line, and returns the chance that the team with the ball wins. It was trained on 2014 to 2022 and tested on 2023 to 2025, which it never saw.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 380" role="img" aria-label="Calibration on held-out seasons. Predicted win probability against actual win rate in ten groups. Every point sits within two points of the diagonal.">
+<line x1="250" x2="510" y1="330.0" y2="330.0" stroke="#DFE7E2"/><line x1="250.0" x2="250.0" y1="20" y2="330" stroke="#DFE7E2"/>
+<text x="240.0" y="334.5" text-anchor="end" fill="#5C6B63" font-size="13">0%</text><text x="250.0" y="350.0" text-anchor="middle" fill="#5C6B63" font-size="13">0%</text>
+<line x1="250" x2="510" y1="252.5" y2="252.5" stroke="#DFE7E2"/><line x1="315.0" x2="315.0" y1="20" y2="330" stroke="#DFE7E2"/>
+<text x="240.0" y="257.0" text-anchor="end" fill="#5C6B63" font-size="13">25%</text><text x="315.0" y="350.0" text-anchor="middle" fill="#5C6B63" font-size="13">25%</text>
+<line x1="250" x2="510" y1="175.0" y2="175.0" stroke="#DFE7E2"/><line x1="380.0" x2="380.0" y1="20" y2="330" stroke="#DFE7E2"/>
+<text x="240.0" y="179.5" text-anchor="end" fill="#5C6B63" font-size="13">50%</text><text x="380.0" y="350.0" text-anchor="middle" fill="#5C6B63" font-size="13">50%</text>
+<line x1="250" x2="510" y1="97.5" y2="97.5" stroke="#DFE7E2"/><line x1="445.0" x2="445.0" y1="20" y2="330" stroke="#DFE7E2"/>
+<text x="240.0" y="102.0" text-anchor="end" fill="#5C6B63" font-size="13">75%</text><text x="445.0" y="350.0" text-anchor="middle" fill="#5C6B63" font-size="13">75%</text>
+<line x1="250" x2="510" y1="20.0" y2="20.0" stroke="#DFE7E2"/><line x1="510.0" x2="510.0" y1="20" y2="330" stroke="#DFE7E2"/>
+<text x="240.0" y="24.5" text-anchor="end" fill="#5C6B63" font-size="13">100%</text><text x="510.0" y="350.0" text-anchor="middle" fill="#5C6B63" font-size="13">100%</text>
+<line x1="250.0" y1="330.0" x2="510.0" y2="20.0" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
+<g><title>Model said 3.6%, teams won 3.7%</title><circle cx="259.4" cy="318.5" r="13" fill="transparent"/><circle cx="259.4" cy="318.5" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 15.1%, teams won 14.9%</title><circle cx="289.3" cy="283.8" r="13" fill="transparent"/><circle cx="289.3" cy="283.8" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 24.9%, teams won 23.8%</title><circle cx="314.7" cy="256.2" r="13" fill="transparent"/><circle cx="314.7" cy="256.2" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 35.0%, teams won 33.0%</title><circle cx="341.0" cy="227.7" r="13" fill="transparent"/><circle cx="341.0" cy="227.7" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 44.9%, teams won 44.5%</title><circle cx="366.7" cy="192.1" r="13" fill="transparent"/><circle cx="366.7" cy="192.1" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 55.0%, teams won 54.0%</title><circle cx="393.0" cy="162.6" r="13" fill="transparent"/><circle cx="393.0" cy="162.6" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 65.0%, teams won 65.3%</title><circle cx="419.0" cy="127.6" r="13" fill="transparent"/><circle cx="419.0" cy="127.6" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 75.0%, teams won 75.1%</title><circle cx="445.0" cy="97.2" r="13" fill="transparent"/><circle cx="445.0" cy="97.2" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 85.1%, teams won 83.7%</title><circle cx="471.3" cy="70.5" r="13" fill="transparent"/><circle cx="471.3" cy="70.5" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Model said 96.0%, teams won 96.5%</title><circle cx="499.6" cy="30.9" r="13" fill="transparent"/><circle cx="499.6" cy="30.9" r="6" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="524.0" y="24.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Perfect calibration</text>
+<text x="380.0" y="374.0" text-anchor="middle" fill="#5C6B63" font-size="13">What the model predicted</text>
+<text transform="translate(194,175) rotate(-90)" text-anchor="middle" fill="#5C6B63" font-size="13">How often the team won</text></svg><figcaption>Each dot is a tenth of the 114,028 test plays. When the model said 75%, teams won 75.1% of the time.</figcaption></figure><div class="tablewrap"><table><thead><tr><th>Model</th><th>Score on held-out seasons (lower is better)</th></tr></thead><tbody><tr><td>Always guessing 50%</td><td>0.693</td></tr><tr><td>A public win probability model, without the betting line</td><td>0.484</td></tr><tr><td>Mine, score and time only</td><td>0.451</td></tr><tr><td>Mine, with possessions added</td><td>0.453</td></tr><tr><td>Mine, final version with a separate last-five-minutes model</td><td>0.451</td></tr></tbody></table></div><p class="tnote">The score is log loss, which punishes confident wrong calls. The comparison with the public model is not like for like: mine sees the betting line and that version does not.</p>
+<pre><code>-- The slope of each line is one weight. The model adds them up and squashes the total to a 0 to 1 chance.
+CREATE OR REPLACE MODEL `nflscores.wp_points`
+OPTIONS (model_type = &#x27;logistic_reg&#x27;, input_label_cols = [&#x27;won&#x27;], data_split_method = &#x27;NO_SPLIT&#x27;) AS
+SELECT
+  won,                 -- did the team with the ball go on to win
+  margin,              -- score difference
+  margin_by_time,      -- the same lead counts for more as time runs down
+  margin_late, time_frac,
+  field_pos, field_pos_late,
+  down_cat, ytg,
+  spread, spread_early,   -- the betting line, fading as the game goes on
+  timeout_edge_late
+FROM `nflscores.wp_plays`
+WHERE split = &#x27;train&#x27;   -- 2014 to 2022. 2023 to 2025 are held back for testing.</code></pre>
+<h2 class="sub">A hypothesis that failed, then half succeeded</h2>
+<p>Football people think in possessions, not points. Being up 9 is a different game from being up 8, because the other team needs two scores. I added that to the model as a feature and expected it to help.</p>
+<p>It did not. Across the whole game the model with possessions scored slightly worse, including in the fourth quarter with the margin between 7 and 10, where it should have mattered most. Teams leading by 8 late won 93.7% of the time and teams leading by 9 won 93.0%. The cliff was not in the data.</p>
+<p>Then I checked the final two minutes by themselves and found the model was badly off. It said a team tied with the ball wins 61% of the time. They win 72%.</p>
+<div class="tablewrap"><table><thead><tr><th>Last 2 minutes, team with the ball</th><th>Actually won</th><th>First model</th><th>Final model</th></tr></thead><tbody><tr><td>Trailing by 4 to 8</td><td>16.9%</td><td>16.4%</td><td>20.0%</td></tr><tr><td>Trailing by 1 to 3</td><td>43.3%</td><td>40.9%</td><td>37.8%</td></tr><tr><td>Tied</td><td>71.6%</td><td>61.0%</td><td>69.3%</td></tr><tr><td>Leading by 1 to 3</td><td>88.3%</td><td>79.3%</td><td>88.3%</td></tr><tr><td>Leading by 4 to 8</td><td>100.0%</td><td>93.4%</td><td>95.3%</td></tr></tbody></table></div><p>The fix was a second model trained only on the last five minutes, where it can learn that holding the ball with a lead is close to winning. In that model the possessions idea works. Up 6 with four minutes left and fourth and goal at the 2, it says kick, because the field goal makes it a two-score game. Up 5 in the same spot, it says go, because the field goal only makes it 8. Both are in the buttons above the calculator.</p>
+<p>So possessions matter, but only late. The final model is still imperfect there: it got better when tied or ahead and slightly worse when trailing.</p>
+<h2 class="sub">Pieces two to four: conversions, kicks, and punts</h2>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 320" role="img" aria-label="Fourth down conversion rate by yards to go, from 67 percent at one yard to 14 percent at fifteen or more, with a fitted curve.">
+<line x1="48" x2="590" y1="274.0" y2="274.0" stroke="#14201A"/>
+<text x="38.0" y="278.5" text-anchor="end" fill="#5C6B63" font-size="13">0%</text>
+<line x1="48" x2="590" y1="210.5" y2="210.5" stroke="#DFE7E2"/>
+<text x="38.0" y="215.0" text-anchor="end" fill="#5C6B63" font-size="13">20%</text>
+<line x1="48" x2="590" y1="147.0" y2="147.0" stroke="#DFE7E2"/>
+<text x="38.0" y="151.5" text-anchor="end" fill="#5C6B63" font-size="13">40%</text>
+<line x1="48" x2="590" y1="83.5" y2="83.5" stroke="#DFE7E2"/>
+<text x="38.0" y="88.0" text-anchor="end" fill="#5C6B63" font-size="13">60%</text>
+<line x1="48" x2="590" y1="20.0" y2="20.0" stroke="#DFE7E2"/>
+<text x="38.0" y="24.5" text-anchor="end" fill="#5C6B63" font-size="13">80%</text>
+<text x="48.0" y="296.0" text-anchor="middle" fill="#5C6B63" font-size="13">1</text>
+<text x="202.9" y="296.0" text-anchor="middle" fill="#5C6B63" font-size="13">5</text>
+<text x="396.4" y="296.0" text-anchor="middle" fill="#5C6B63" font-size="13">10</text>
+<text x="590.0" y="296.0" text-anchor="middle" fill="#5C6B63" font-size="13">15+</text>
+<polyline points="48.0,60.5 57.7,68.1 67.4,74.9 77.0,80.9 86.7,86.5 96.4,91.7 106.1,96.6 115.8,101.2 125.4,105.6 135.1,109.8 144.8,113.8 154.5,117.6 164.1,121.4 173.8,125.0 183.5,128.4 193.2,131.8 202.9,135.1 212.5,138.3 222.2,141.4 231.9,144.4 241.6,147.4 251.2,150.2 260.9,153.0 270.6,155.8 280.3,158.4 290.0,161.0 299.6,163.6 309.3,166.1 319.0,168.5 328.7,170.9 338.4,173.2 348.0,175.5 357.7,177.8 367.4,179.9 377.1,182.1 386.8,184.2 396.4,186.2 406.1,188.2 415.8,190.2 425.5,192.1 435.1,194.0 444.8,195.8 454.5,197.6 464.2,199.3 473.9,201.1 483.5,202.7 493.2,204.4 502.9,206.0 512.6,207.6 522.2,209.1 531.9,210.6 541.6,212.1 551.3,213.5 561.0,214.9 570.6,216.3 580.3,217.7 590.0,219.0" fill="none" stroke="#1E5B45" stroke-width="2"/>
+<g><title>4th and 1: converted 67.1%, curve says 67%</title><circle cx="48.0" cy="61.0" r="12" fill="transparent"/><circle cx="48.0" cy="61.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 2: converted 57.9%, curve says 59%</title><circle cx="86.7" cy="90.2" r="12" fill="transparent"/><circle cx="86.7" cy="90.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 3: converted 49.7%, curve says 53%</title><circle cx="125.4" cy="116.2" r="12" fill="transparent"/><circle cx="125.4" cy="116.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 4: converted 49.4%, curve says 48%</title><circle cx="164.1" cy="117.2" r="12" fill="transparent"/><circle cx="164.1" cy="117.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 5: converted 46.0%, curve says 44%</title><circle cx="202.9" cy="128.0" r="12" fill="transparent"/><circle cx="202.9" cy="128.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 6: converted 42.3%, curve says 40%</title><circle cx="241.6" cy="139.7" r="12" fill="transparent"/><circle cx="241.6" cy="139.7" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 7: converted 43.0%, curve says 36%</title><circle cx="280.3" cy="137.5" r="12" fill="transparent"/><circle cx="280.3" cy="137.5" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 8: converted 35.2%, curve says 33%</title><circle cx="319.0" cy="162.2" r="12" fill="transparent"/><circle cx="319.0" cy="162.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 9: converted 28.6%, curve says 30%</title><circle cx="357.7" cy="183.2" r="12" fill="transparent"/><circle cx="357.7" cy="183.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 10: converted 29.5%, curve says 28%</title><circle cx="396.4" cy="180.3" r="12" fill="transparent"/><circle cx="396.4" cy="180.3" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 11: converted 27.6%, curve says 25%</title><circle cx="435.1" cy="186.4" r="12" fill="transparent"/><circle cx="435.1" cy="186.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 12: converted 30.7%, curve says 23%</title><circle cx="473.9" cy="176.5" r="12" fill="transparent"/><circle cx="473.9" cy="176.5" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 13: converted 24.3%, curve says 21%</title><circle cx="512.6" cy="196.8" r="12" fill="transparent"/><circle cx="512.6" cy="196.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 14: converted 20.6%, curve says 19%</title><circle cx="551.3" cy="208.6" r="12" fill="transparent"/><circle cx="551.3" cy="208.6" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>4th and 15+: converted 14.1%, curve says 17%</title><circle cx="590.0" cy="229.2" r="12" fill="transparent"/><circle cx="590.0" cy="229.2" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<text x="604.0" y="217.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Fitted curve</text><text x="604.0" y="247.2" text-anchor="start" fill="#5C6B63" font-size="12">Dots: actual rate</text>
+<text x="319.0" y="316.0" text-anchor="middle" fill="#5C6B63" font-size="13">Yards to go on fourth down</text></svg><figcaption>8,607 fourth down attempts. Fourth and 1 is 39% of them.</figcaption></figure><figure class="fig"><svg class="fig-svg" viewBox="0 0 760 340" role="img" aria-label="Field goal make rate by distance for 2014 to 2019 and 2020 to 2026. Recent kickers are better at every distance past 45 yards.">
+<line x1="48" x2="590" y1="294.0" y2="294.0" stroke="#14201A"/>
+<text x="38.0" y="298.5" text-anchor="end" fill="#5C6B63" font-size="13">0%</text>
+<line x1="48" x2="590" y1="225.5" y2="225.5" stroke="#DFE7E2"/>
+<text x="38.0" y="230.0" text-anchor="end" fill="#5C6B63" font-size="13">25%</text>
+<line x1="48" x2="590" y1="157.0" y2="157.0" stroke="#DFE7E2"/>
+<text x="38.0" y="161.5" text-anchor="end" fill="#5C6B63" font-size="13">50%</text>
+<line x1="48" x2="590" y1="88.5" y2="88.5" stroke="#DFE7E2"/>
+<text x="38.0" y="93.0" text-anchor="end" fill="#5C6B63" font-size="13">75%</text>
+<line x1="48" x2="590" y1="20.0" y2="20.0" stroke="#DFE7E2"/>
+<text x="38.0" y="24.5" text-anchor="end" fill="#5C6B63" font-size="13">100%</text>
+<text x="70.6" y="316.0" text-anchor="middle" fill="#5C6B63" font-size="13">20</text>
+<text x="183.5" y="316.0" text-anchor="middle" fill="#5C6B63" font-size="13">30</text>
+<text x="296.4" y="316.0" text-anchor="middle" fill="#5C6B63" font-size="13">40</text>
+<text x="409.3" y="316.0" text-anchor="middle" fill="#5C6B63" font-size="13">50</text>
+<text x="522.2" y="316.0" text-anchor="middle" fill="#5C6B63" font-size="13">60</text>
+<polyline points="48.0,24.9 59.3,25.3 70.6,25.7 81.9,26.1 93.2,26.6 104.5,27.1 115.8,27.7 127.0,28.3 138.3,29.0 149.6,29.8 160.9,30.6 172.2,31.6 183.5,32.6 194.8,33.7 206.1,34.9 217.4,36.3 228.7,37.8 240.0,39.4 251.2,41.2 262.5,43.2 273.8,45.4 285.1,47.8 296.4,50.4 307.7,53.3 319.0,56.4 330.3,59.8 341.6,63.6 352.9,67.7 364.2,72.1 375.5,76.9 386.8,82.1 398.0,87.7 409.3,93.6 420.6,100.0 431.9,106.8 443.2,113.9 454.5,121.3 465.8,129.1 477.1,137.2 488.4,145.5 499.7,154.0 511.0,162.6 522.2,171.2 533.5,179.8 544.8,188.3 556.1,196.6 567.4,204.8 578.7,212.6 590.0,220.0" fill="none" stroke="#1E5B45" stroke-width="2"/>
+<g><title>20 to 24 yards: 98.8% in 2014 to 2019, 98.9% in 2020 to 2026</title><rect x="79.2" y="20" width="28" height="274" fill="transparent"/><circle cx="93.2" cy="23.3" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="93.2" cy="23.0" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>25 to 29 yards: 96.6% in 2014 to 2019, 97.1% in 2020 to 2026</title><rect x="135.6" y="20" width="28" height="274" fill="transparent"/><circle cx="149.6" cy="29.3" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="149.6" cy="27.9" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>30 to 34 yards: 94.0% in 2014 to 2019, 96.2% in 2020 to 2026</title><rect x="192.1" y="20" width="28" height="274" fill="transparent"/><circle cx="206.1" cy="36.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="206.1" cy="30.4" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>35 to 39 yards: 88.9% in 2014 to 2019, 91.2% in 2020 to 2026</title><rect x="248.5" y="20" width="28" height="274" fill="transparent"/><circle cx="262.5" cy="50.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="262.5" cy="44.1" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>40 to 44 yards: 82.2% in 2014 to 2019, 83.6% in 2020 to 2026</title><rect x="305.0" y="20" width="28" height="274" fill="transparent"/><circle cx="319.0" cy="68.8" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="319.0" cy="64.9" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>45 to 49 yards: 71.9% in 2014 to 2019, 76.2% in 2020 to 2026</title><rect x="361.5" y="20" width="28" height="274" fill="transparent"/><circle cx="375.5" cy="97.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="375.5" cy="85.2" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>50 to 54 yards: 66.2% in 2014 to 2019, 73.2% in 2020 to 2026</title><rect x="417.9" y="20" width="28" height="274" fill="transparent"/><circle cx="431.9" cy="112.6" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="431.9" cy="93.4" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>55 to 59 yards: 55.0% in 2014 to 2019, 63.9% in 2020 to 2026</title><rect x="474.4" y="20" width="28" height="274" fill="transparent"/><circle cx="488.4" cy="143.3" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="488.4" cy="118.9" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>60 to 64 yards: 27.6% in 2014 to 2019, 42.5% in 2020 to 2026</title><rect x="530.8" y="20" width="28" height="274" fill="transparent"/><circle cx="544.8" cy="218.4" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><circle cx="544.8" cy="177.5" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<circle cx="93.2" cy="189.9" r="5" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/><text x="105.2" y="194.4" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">2020 to 2026</text>
+<circle cx="93.2" cy="220.0" r="5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/><text x="105.2" y="224.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">2014 to 2019</text>
+<text x="602.0" y="224.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Curve: 2020 on</text>
+<text x="319.0" y="336.0" text-anchor="middle" fill="#5C6B63" font-size="13">Field goal distance in yards</text></svg><figcaption>13,660 field goal attempts. The curve is fitted to 2020 onward only.</figcaption></figure><p>Kickers improved a lot in these years, almost entirely at distance: from 50 to 54 yards the make rate rose from 66% to 73%. A calculator built on all 13 seasons would undersell today's kickers and push toward going for it too often, so the field goal curve uses recent seasons only.</p>
+<p>Punts net a steady 44 yards from a team's own territory. Past midfield the end zone gets in the way and the net falls to about 27 yards from the opponent's 30s, which is why punting from there is a weak play.</p>
+<h2 class="sub">What coaches actually do</h2>
+<p>I ran the calculator over 49,723 real fourth downs and compared its call with the coach's. They agreed 70% of the time. Nearly all the disagreement runs one way: when the model says punt, coaches punt 94% of the time. When it says go, they go 34% of the time.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 360" role="img" aria-label="How often teams went for it by season. When the model clearly favored going, the rate rose from 32 percent in 2014 to 67 percent in 2025. Across all fourth downs it rose from 12 to 23 percent.">
+<line x1="48" x2="570" y1="314.0" y2="314.0" stroke="#14201A"/>
+<text x="38.0" y="318.5" text-anchor="end" fill="#5C6B63" font-size="13">0%</text>
+<line x1="48" x2="570" y1="241.5" y2="241.5" stroke="#DFE7E2"/>
+<text x="38.0" y="246.0" text-anchor="end" fill="#5C6B63" font-size="13">20%</text>
+<line x1="48" x2="570" y1="169.0" y2="169.0" stroke="#DFE7E2"/>
+<text x="38.0" y="173.5" text-anchor="end" fill="#5C6B63" font-size="13">40%</text>
+<line x1="48" x2="570" y1="96.5" y2="96.5" stroke="#DFE7E2"/>
+<text x="38.0" y="101.0" text-anchor="end" fill="#5C6B63" font-size="13">60%</text>
+<line x1="48" x2="570" y1="24.0" y2="24.0" stroke="#DFE7E2"/>
+<text x="38.0" y="28.5" text-anchor="end" fill="#5C6B63" font-size="13">80%</text>
+<text x="48.0" y="336.0" text-anchor="middle" fill="#5C6B63" font-size="13">2014</text>
+<text x="178.5" y="336.0" text-anchor="middle" fill="#5C6B63" font-size="13">2017</text>
+<text x="309.0" y="336.0" text-anchor="middle" fill="#5C6B63" font-size="13">2020</text>
+<text x="439.5" y="336.0" text-anchor="middle" fill="#5C6B63" font-size="13">2023</text>
+<text x="570.0" y="336.0" text-anchor="middle" fill="#5C6B63" font-size="13">2026</text>
+<polyline points="48.0,270.5 91.5,268.7 135.0,268.0 178.5,268.0 222.0,260.0 265.5,254.9 309.0,244.8 352.5,239.0 396.0,245.5 439.5,242.6 483.0,240.1 526.5,229.5" fill="none" stroke="#9A6534" stroke-width="2" stroke-linejoin="round"/>
+<line x1="526.5" y1="229.5" x2="570.0" y2="241.9" stroke="#9A6534" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="48.0" cy="270.5" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="91.5" cy="268.7" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="135.0" cy="268.0" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="178.5" cy="268.0" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="222.0" cy="260.0" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="265.5" cy="254.9" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="309.0" cy="244.8" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="352.5" cy="239.0" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="396.0" cy="245.5" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="439.5" cy="242.6" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="483.0" cy="240.1" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="526.5" cy="229.5" r="4" fill="#9A6534" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="570.0" cy="241.9" r="4" fill="#F4F8F5" stroke="#9A6534" stroke-width="2"/>
+<polyline points="48.0,198.0 91.5,182.4 135.0,180.2 178.5,183.5 222.0,145.1 265.5,133.1 309.0,99.8 352.5,93.6 396.0,115.4 439.5,112.8 483.0,94.7 526.5,72.9" fill="none" stroke="#1E5B45" stroke-width="2" stroke-linejoin="round"/>
+<line x1="526.5" y1="72.9" x2="570.0" y2="93.2" stroke="#1E5B45" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="48.0" cy="198.0" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="91.5" cy="182.4" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="135.0" cy="180.2" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="178.5" cy="183.5" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="222.0" cy="145.1" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="265.5" cy="133.1" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="309.0" cy="99.8" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="352.5" cy="93.6" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="396.0" cy="115.4" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="439.5" cy="112.8" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="483.0" cy="94.7" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="526.5" cy="72.9" r="4" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/>
+<circle cx="570.0" cy="93.2" r="4" fill="#F4F8F5" stroke="#1E5B45" stroke-width="2"/>
+<text x="584.0" y="89.2" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">When the model</text><text x="584.0" y="106.2" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">clearly says go</text><text x="584.0" y="123.2" text-anchor="start" fill="#5C6B63" font-size="12">67% in 2025</text>
+<text x="584.0" y="239.9" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">All fourth downs</text><text x="584.0" y="256.9" text-anchor="start" fill="#5C6B63" font-size="12">23% in 2025</text>
+<g><title>2014: went for it on 32.0% of clear go situations and 12.0% of all fourth downs</title><rect x="26.2" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2015: went for it on 36.3% of clear go situations and 12.5% of all fourth downs</title><rect x="69.8" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2016: went for it on 36.9% of clear go situations and 12.7% of all fourth downs</title><rect x="113.2" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2017: went for it on 36.0% of clear go situations and 12.7% of all fourth downs</title><rect x="156.8" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2018: went for it on 46.6% of clear go situations and 14.9% of all fourth downs</title><rect x="200.2" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2019: went for it on 49.9% of clear go situations and 16.3% of all fourth downs</title><rect x="243.8" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2020: went for it on 59.1% of clear go situations and 19.1% of all fourth downs</title><rect x="287.2" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2021: went for it on 60.8% of clear go situations and 20.7% of all fourth downs</title><rect x="330.8" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2022: went for it on 54.8% of clear go situations and 18.9% of all fourth downs</title><rect x="374.2" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2023: went for it on 55.5% of clear go situations and 19.7% of all fourth downs</title><rect x="417.8" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2024: went for it on 60.5% of clear go situations and 20.4% of all fourth downs</title><rect x="461.2" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2025: went for it on 66.5% of clear go situations and 23.3% of all fourth downs</title><rect x="504.8" y="24" width="43.5" height="290" fill="transparent"/></g>
+<g><title>2026 (through week 14): went for it on 60.9% of clear go situations and 19.9% of all fourth downs</title><rect x="548.2" y="24" width="43.5" height="290" fill="transparent"/></g>
+<text x="309.0" y="356.0" text-anchor="middle" fill="#5C6B63" font-size="13">Share of fourth downs where the team went for it</text></svg><figcaption>A clear go situation is one where going for it beats the best alternative by at least 2 points of win probability. 2026 runs through week 14.</figcaption></figure><p>Coaches are catching up. In 2014 they went for it on 32% of the clear cases. In 2025 it was 67%. Most of what is left is short yardage past the first yard: on a clear fourth and 1 teams go 69% of the time, and on a clear fourth and 2 or 3 it drops to 40% and 31%.</p>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 230" role="img" aria-label="Win probability given up per game on fourth downs by team, 2023 to 2025. Buffalo gave up the least at 1.3 points per game and Las Vegas the most at 3.4. Denver is in the middle at 2.6.">
+<line x1="40.0" x2="40.0" y1="48" y2="182" stroke="#DFE7E2"/>
+<text x="40.0" y="202.0" text-anchor="middle" fill="#5C6B63" font-size="13">1</text>
+<line x1="161.4" x2="161.4" y1="48" y2="182" stroke="#DFE7E2"/>
+<text x="161.4" y="202.0" text-anchor="middle" fill="#5C6B63" font-size="13">1.5</text>
+<line x1="282.9" x2="282.9" y1="48" y2="182" stroke="#DFE7E2"/>
+<text x="282.9" y="202.0" text-anchor="middle" fill="#5C6B63" font-size="13">2</text>
+<line x1="404.3" x2="404.3" y1="48" y2="182" stroke="#DFE7E2"/>
+<text x="404.3" y="202.0" text-anchor="middle" fill="#5C6B63" font-size="13">2.5</text>
+<line x1="525.7" x2="525.7" y1="48" y2="182" stroke="#DFE7E2"/>
+<text x="525.7" y="202.0" text-anchor="middle" fill="#5C6B63" font-size="13">3</text>
+<line x1="647.1" x2="647.1" y1="48" y2="182" stroke="#DFE7E2"/>
+<text x="647.1" y="202.0" text-anchor="middle" fill="#5C6B63" font-size="13">3.5</text>
+<g><title>Buffalo: 1.3 points of win probability per game. Went for it on 83% of clear go situations.</title><circle cx="103.1" cy="124.0" r="13" fill="transparent"/><circle cx="103.1" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<line x1="103.1" x2="103.1" y1="34" y2="114.0" stroke="#5C6B63"/><text x="103.1" y="26.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Buffalo 1.3</text>
+<g><title>Philadelphia: 1.3 points of win probability per game. Went for it on 70% of clear go situations.</title><circle cx="112.9" cy="141.0" r="13" fill="transparent"/><circle cx="112.9" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Detroit: 1.5 points of win probability per game. Went for it on 76% of clear go situations.</title><circle cx="161.4" cy="124.0" r="13" fill="transparent"/><circle cx="161.4" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Green Bay: 1.7 points of win probability per game. Went for it on 71% of clear go situations.</title><circle cx="217.3" cy="124.0" r="13" fill="transparent"/><circle cx="217.3" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Dallas: 1.8 points of win probability per game. Went for it on 74% of clear go situations.</title><circle cx="231.9" cy="141.0" r="13" fill="transparent"/><circle cx="231.9" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Baltimore: 1.8 points of win probability per game. Went for it on 57% of clear go situations.</title><circle cx="236.7" cy="124.0" r="13" fill="transparent"/><circle cx="236.7" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>San Francisco: 1.8 points of win probability per game. Went for it on 63% of clear go situations.</title><circle cx="236.7" cy="107.0" r="13" fill="transparent"/><circle cx="236.7" cy="107.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Miami: 2.0 points of win probability per game. Went for it on 60% of clear go situations.</title><circle cx="285.3" cy="124.0" r="13" fill="transparent"/><circle cx="285.3" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Arizona: 2.1 points of win probability per game. Went for it on 64% of clear go situations.</title><circle cx="302.3" cy="124.0" r="13" fill="transparent"/><circle cx="302.3" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Washington: 2.1 points of win probability per game. Went for it on 69% of clear go situations.</title><circle cx="309.6" cy="141.0" r="13" fill="transparent"/><circle cx="309.6" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Cincinnati: 2.1 points of win probability per game. Went for it on 59% of clear go situations.</title><circle cx="316.9" cy="107.0" r="13" fill="transparent"/><circle cx="316.9" cy="107.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>New Orleans: 2.3 points of win probability per game. Went for it on 67% of clear go situations.</title><circle cx="350.9" cy="124.0" r="13" fill="transparent"/><circle cx="350.9" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Seattle: 2.4 points of win probability per game. Went for it on 57% of clear go situations.</title><circle cx="387.3" cy="124.0" r="13" fill="transparent"/><circle cx="387.3" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Atlanta: 2.4 points of win probability per game. Went for it on 67% of clear go situations.</title><circle cx="387.3" cy="141.0" r="13" fill="transparent"/><circle cx="387.3" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Tampa Bay: 2.5 points of win probability per game. Went for it on 60% of clear go situations.</title><circle cx="394.6" cy="107.0" r="13" fill="transparent"/><circle cx="394.6" cy="107.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Denver: 2.6 points of win probability per game. Went for it on 53% of clear go situations.</title><circle cx="431.0" cy="124.0" r="13" fill="transparent"/><circle cx="431.0" cy="124.0" r="8" fill="#1E5B45" stroke="#F4F8F5" stroke-width="2"/></g>
+<line x1="431.0" x2="431.0" y1="34" y2="114.0" stroke="#5C6B63"/><text x="431.0" y="26.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">Denver 2.6</text>
+<g><title>Cleveland: 2.6 points of win probability per game. Went for it on 69% of clear go situations.</title><circle cx="438.3" cy="141.0" r="13" fill="transparent"/><circle cx="438.3" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Chicago: 2.7 points of win probability per game. Went for it on 61% of clear go situations.</title><circle cx="445.6" cy="107.0" r="13" fill="transparent"/><circle cx="445.6" cy="107.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Jacksonville: 2.7 points of win probability per game. Went for it on 55% of clear go situations.</title><circle cx="455.3" cy="124.0" r="13" fill="transparent"/><circle cx="455.3" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Minnesota: 2.7 points of win probability per game. Went for it on 57% of clear go situations.</title><circle cx="460.1" cy="141.0" r="13" fill="transparent"/><circle cx="460.1" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Carolina: 2.8 points of win probability per game. Went for it on 68% of clear go situations.</title><circle cx="472.3" cy="124.0" r="13" fill="transparent"/><circle cx="472.3" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Houston: 2.8 points of win probability per game. Went for it on 42% of clear go situations.</title><circle cx="477.1" cy="141.0" r="13" fill="transparent"/><circle cx="477.1" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>New York Jets: 3.0 points of win probability per game. Went for it on 55% of clear go situations.</title><circle cx="513.6" cy="124.0" r="13" fill="transparent"/><circle cx="513.6" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>New York Giants: 3.0 points of win probability per game. Went for it on 62% of clear go situations.</title><circle cx="516.0" cy="141.0" r="13" fill="transparent"/><circle cx="516.0" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>New England: 3.0 points of win probability per game. Went for it on 51% of clear go situations.</title><circle cx="528.1" cy="107.0" r="13" fill="transparent"/><circle cx="528.1" cy="107.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Indianapolis: 3.0 points of win probability per game. Went for it on 69% of clear go situations.</title><circle cx="528.1" cy="158.0" r="13" fill="transparent"/><circle cx="528.1" cy="158.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Tennessee: 3.0 points of win probability per game. Went for it on 44% of clear go situations.</title><circle cx="533.0" cy="124.0" r="13" fill="transparent"/><circle cx="533.0" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Los Angeles Rams: 3.1 points of win probability per game. Went for it on 58% of clear go situations.</title><circle cx="547.6" cy="141.0" r="13" fill="transparent"/><circle cx="547.6" cy="141.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Los Angeles Chargers: 3.1 points of win probability per game. Went for it on 48% of clear go situations.</title><circle cx="547.6" cy="107.0" r="13" fill="transparent"/><circle cx="547.6" cy="107.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Kansas City: 3.2 points of win probability per game. Went for it on 58% of clear go situations.</title><circle cx="579.1" cy="124.0" r="13" fill="transparent"/><circle cx="579.1" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Pittsburgh: 3.4 points of win probability per game. Went for it on 55% of clear go situations.</title><circle cx="613.1" cy="124.0" r="13" fill="transparent"/><circle cx="613.1" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<g><title>Las Vegas: 3.4 points of win probability per game. Went for it on 45% of clear go situations.</title><circle cx="630.1" cy="124.0" r="13" fill="transparent"/><circle cx="630.1" cy="124.0" r="6.5" fill="#A8B5AE" stroke="#F4F8F5" stroke-width="2"/></g>
+<line x1="630.1" x2="630.1" y1="34" y2="114.0" stroke="#5C6B63"/><text x="630.1" y="26.0" text-anchor="end" fill="#14201A" font-size="13" font-weight="600">Las Vegas 3.4</text>
+<text x="380.0" y="226.0" text-anchor="middle" fill="#5C6B63" font-size="13">Win probability given up per game on fourth down decisions, in points, 2023 to 2025</text></svg><figcaption>One dot per team. Lower is better. Hover for the team.</figcaption></figure><p>Late-game calls get the attention, but that is not where most of the value is lost. The last two minutes hold 6% of fourth downs and 5% of the win probability given up. The first three quarters hold 71% of both. The habit of punting on fourth and short at midfield in the second quarter costs little each time and happens constantly.</p>
+<dl class="facts"><div><dt>Limits</dt><dd>League averages only. A team with a great offensive line or a poor kicker should shade the answer, which is what the break-even line is for. The team ranking inherits this: a coach who knows his offense is better than average will look too aggressive or too cautious by this measure.</dd></div><div><dt>Who goes for it</dt><dd>Conversion rates come from fourth downs coaches chose to attempt. Long attempts happen mostly in desperate situations against soft defenses, so the real odds on fourth and long in a normal spot may differ.</dd></div><div><dt>The clock</dt><dd>The model does not do clock arithmetic. It does not know that a team ahead with the ball and the defense out of timeouts can kneel the game out. It also treats the end of the first half like any other time. The call can change abruptly at five minutes left, where one model hands off to the other.</dd></div><div><dt>Simplifications</dt><dd>A conversion is assumed to gain exactly the yards needed. A touchdown counts as seven. Kickoffs start at the 30. Overtime is left out.</dd></div><div><dt>Prior work</dt><dd>This is a well-known problem with strong public models, including Ben Baldwin's fourth down model built on nflfastR. The contribution here is building one from raw plays in SQL and showing every step.</dd></div></dl><p class="tnote">Data: nflverse play-by-play, 2014 through week 14 of 2026.</p>
+<p class="next">Next project: <a href="rockies.html">Rockies young hitters</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+<script>(function(){
+var K={"M": {"b": -0.061982, "margin": 0.088627, "margin_by_time": 0.22939, "margin_late": 0.013379, "time_frac": -0.026071, "field_pos": 0.616649, "field_pos_late": 0.613738, "ytg": -0.009136, "spread": 0.066074, "spread_early": 0.092856, "timeout_edge_late": 0.024612, "down": {"1": 0.094043578218, "2": 0.018106961325, "3": -0.10320888384, "4": -0.294060156068}}, "F": {"b": -1.6090279714819604, "margin": 0.13526391313270722, "margin_by_mins": 0.17920000412810475, "mins": 0.13822225864533222, "lead": 1.6381625581104209, "tied": 0.904745669353341, "lead_t": 0.17443475939726885, "tied_t": 0.11387154133504432, "trail_t": -0.1960200216396236, "field_pos": 1.0079511359704774, "field_pos_t": 0.44785880671740913, "field_pos_onescore": 0.0221964281737173, "to_off": 0.03837994515180759, "to_def": 0.0435825529660407, "to_def_lead": -0.09318120468822502, "to_off_trail": -0.0066396092905411964, "onescore": 1.2615575542330384, "fg_enough": 0.0599357312019065, "fg_enough_fp": 0.07295516301389701, "ytg": -0.019324506355772604, "spread": 0.06331024796703288, "down": {"1": -0.21246153543132448, "2": -0.36341936508534245, "3": -0.5811730126459264, "4": -0.956899596716712}}, "CONV": {"b": 0.80888406005, "log_ytg": -0.381793365011, "ytg": -0.089156725824}, "FG": {"b": 5.122691403051, "d": -0.050378985956, "d2": -0.0006411223072159}, "PUNT_X": [35, 45, 55, 65, 75, 85, 95], "PUNT_Y": [88.9, 88.0, 84.6, 78.9, 70.0, 60.4, 50.9], "KO": 70.0, "PLAY_SECS": 6.0};
+function sig(z){return 1/(1+Math.exp(-z));}
+function wp(m,s,yl,down,ytg,toOff,toDef,spread){
+  var fp=(100-yl)/100, y=Math.min(ytg,20), z;
+  if(s<=300){
+    var F=K.F, mn=s/60, lead=m>0?1:0, tied=m===0?1:0, trail=m<0?1:0, one=(m<0&&m>=-8)?1:0, fge=(m<=0&&m>=-3)?1:0;
+    z=F.b+F.margin*m+F.margin_by_mins*m/Math.sqrt(mn+0.25)+F.mins*mn+F.lead*lead+F.tied*tied+F.lead_t*lead*(5-mn)+F.tied_t*tied*(5-mn)+F.trail_t*trail*(5-mn)
+      +F.field_pos*fp+F.field_pos_t*fp*(5-mn)+F.field_pos_onescore*fp*one+F.to_off*toOff+F.to_def*toDef+F.to_def_lead*toDef*lead+F.to_off_trail*toOff*trail
+      +F.onescore*one+F.fg_enough*fge+F.fg_enough_fp*fge*fp+F.ytg*y+F.spread*spread+F.down[down];
+  } else {
+    var M=K.M, tf=s/3600;
+    z=M.b+M.margin*m+M.margin_by_time*m/Math.sqrt(s/60+1)+M.margin_late*m*Math.exp(-4*tf)*10+M.time_frac*tf+M.field_pos*fp+M.field_pos_late*fp*(1-tf)
+      +M.ytg*y+M.spread*spread+M.spread_early*spread*tf+M.timeout_edge_late*(toOff-toDef)*(1-tf)+M.down[down];
+  }
+  return sig(z);
+}
+function conv(ytg){var y=Math.min(ytg,15);return sig(K.CONV.b+K.CONV.log_ytg*Math.log(y)+K.CONV.ytg*y);}
+function fg(d){return sig(K.FG.b+K.FG.d*d+K.FG.d2*d*d);}
+function interp(x,xs,ys){if(x<=xs[0])return ys[0];for(var i=1;i<xs.length;i++){if(x<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]);}return ys[ys.length-1];}
+function opp(m,s,ylOpp,toOff,toDef,spread){return 1-wp(-m,s,ylOpp,1,Math.min(10,ylOpp),toDef,toOff,-spread);}
+function decide(m,secs,yl,ytg,toOff,toDef,spread){
+  var t=Math.max(secs-K.PLAY_SECS,0), pc=conv(ytg), td=ytg>=yl, nyl=Math.max(yl-ytg,1);
+  var succ=td?opp(m+7,t,K.KO,toOff,toDef,spread):wp(m,t,nyl,1,Math.min(10,nyl),toOff,toDef,spread);
+  var fail=opp(m,t,100-yl,toOff,toDef,spread);
+  var r={pc:pc,succ:succ,fail:fail,td:td,go:pc*succ+(1-pc)*fail,kick:null,punt:null,dist:yl+18};
+  if(r.dist<=66){r.pf=fg(r.dist);r.made=opp(m+3,t,K.KO,toOff,toDef,spread);r.miss=opp(m,t,Math.min(100-(yl+8),80),toOff,toDef,spread);r.kick=r.pf*r.made+(1-r.pf)*r.miss;}
+  if(yl>=30){r.puntTo=interp(yl,K.PUNT_X,K.PUNT_Y);r.punt=opp(m,t,r.puntTo,toOff,toDef,spread);}
+  var opts=[['go',r.go]];if(r.kick!==null)opts.push(['kick',r.kick]);if(r.punt!==null)opts.push(['punt',r.punt]);
+  opts.sort(function(a,b){return b[1]-a[1];});r.order=opts;r.best=opts[0][0];r.close=opts.length>1&&(opts[0][1]-opts[1][1])<0.01;
+  var alt=Math.max(r.kick===null?-1:r.kick,r.punt===null?-1:r.punt);
+  r.breakeven=alt<0?null:(alt-fail)/(succ-fail);
+  return r;
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={wp:wp,decide:decide,conv:conv,fg:fg};return;}
+
+var $=function(id){return document.getElementById(id);};
+var NAMES={go:'Go for it',kick:'Field goal',punt:'Punt'}, COL={go:'#1E5B45',kick:'#9A6534',punt:'#A8B5AE'}, LITE={go:'#86A89B',kick:'#CBAE93',punt:'#D3DAD6'};
+function num(id,lo,hi,def){var v=parseInt($(id).value,10);if(isNaN(v))v=def;v=Math.max(lo,Math.min(hi,v));return v;}
+function state(){
+  var q=num('fd-q',1,4,2), mm=num('fd-min',0,15,10), ss=num('fd-sec',0,59,0);
+  var secs=Math.min((4-q)*900+mm*60+ss,3600), side=$('fd-side').value, line=num('fd-line',1,50,50);
+  var yl=side==='own'?100-line:line, ytg=Math.min(num('fd-ytg',1,30,1),yl);
+  return {m:num('fd-us',0,99,0)-num('fd-them',0,99,0),secs:secs,yl:yl,ytg:ytg,toOff:num('fd-to1',0,3,3),toDef:num('fd-to2',0,3,3),spread:parseFloat($('fd-spread').value)||0,q:q,mm:mm,ss:ss,side:side,line:line};
+}
+function pct(x){return (100*x).toFixed(1)+'%';}
+function spot(yl){return yl===50?'midfield':(yl>50?'your own '+(100-yl):'their '+yl);}
+function render(){
+  var s=state(), r=decide(s.m,s.secs,s.yl,s.ytg,s.toOff,s.toDef,s.spread);
+  var goal=s.ytg>=s.yl, sit='4th and '+(goal?'goal':s.ytg)+' at '+spot(s.yl)+', '+(s.m===0?'tied':(s.m>0?'up '+s.m:'down '+(-s.m)))+', '+s.mm+':'+(s.ss<10?'0':'')+s.ss+' left in Q'+s.q;
+  $('fd-sit').textContent=sit;
+  $('fd-call').textContent=r.close?'Too close to call: '+NAMES[r.order[0][0]]+' or '+NAMES[r.order[1][0]].toLowerCase():NAMES[r.best];
+  var max=Math.max.apply(null,r.order.map(function(o){return o[1];})), h='';
+  ['go','kick','punt'].forEach(function(k){
+    var v=r[k]; if(v===null){h+='<div class="fd-row off"><span class="fd-name">'+NAMES[k]+'</span><span class="fd-bar"></span><span class="fd-val">'+(k==='kick'?'Out of range':'Too close to punt')+'</span></div>';return;}
+    h+='<div class="fd-row'+(k===r.best?' best':'')+'"><span class="fd-name">'+NAMES[k]+'</span><span class="fd-bar"><i style="width:'+(100*v).toFixed(1)+'%;background:'+COL[k]+'"></i></span><span class="fd-val">'+pct(v)+'</span></div>';
+  });
+  $('fd-bars').innerHTML=h;
+  var d='<li>Teams convert '+(goal?'4th and goal from the '+s.yl:'4th and '+s.ytg)+' about <b>'+Math.round(100*r.pc)+'%</b> of the time. Convert and you win '+pct(r.succ)+'. Fail and you win '+pct(r.fail)+'.</li>';
+  if(r.kick!==null)d+='<li>A '+r.dist+' yard field goal is good about <b>'+Math.round(100*r.pf)+'%</b> of the time.</li>';
+  if(r.punt!==null)d+='<li>A typical punt from here leaves them at their own '+Math.round(100-r.puntTo)+'.</li>';
+  if(r.breakeven!==null){var be=r.breakeven;d+='<li>'+(be<=0?'Going for it wins even if you never convert.':be>=1?'Going for it loses even if you always convert.':'Break-even: go for it if you believe you convert more than <b>'+Math.round(100*be)+'%</b> of the time.')+'</li>';}
+  if(s.secs<=120)d+='<li>Under two minutes the model is at its least reliable. Treat this as a rough guide.</li>';
+  $('fd-detail').innerHTML=d;
+  drawMap(s);
+}
+function drawMap(s){
+  var W=720,H=250,L=54,R=10,T=14,B=44,cw=(W-L-R)/99,ch=(H-T-B)/10,o='';
+  for(var y=1;y<=10;y++){for(var yl=99;yl>=1;yl--){ if(y>yl)continue;
+    var r=decide(s.m,s.secs,yl,y,s.toOff,s.toDef,s.spread);
+    o+='<rect x="'+(L+(99-yl)*cw).toFixed(1)+'" y="'+(T+(10-y)*ch).toFixed(1)+'" width="'+(cw+0.5).toFixed(1)+'" height="'+(ch-1).toFixed(1)+'" fill="'+(r.close?LITE:COL)[r.best]+'"/>';}
+    if(y===1||y===5||y===10)o+='<text x="'+(L-10)+'" y="'+(T+(10-y)*ch+ch/2+4).toFixed(1)+'" text-anchor="end">'+y+'</text>';}
+  [[80,'Own 20'],[60,'Own 40'],[50,'Midfield'],[40,'Their 40'],[20,'Their 20'],[1,'Goal']].forEach(function(t){
+    var x=L+(99-t[0])*cw+cw/2;o+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+(H-B)+'" y2="'+(H-B+5)+'" stroke="#5C6B63"/><text x="'+x.toFixed(1)+'" y="'+(H-B+20)+'" text-anchor="'+(t[0]===1?'end':'middle')+'">'+t[1]+'</text>';});
+  o+='<text x="'+(L+(W-L-R)/2)+'" y="'+(H-4)+'" text-anchor="middle">Field position</text><text transform="translate(14,'+(T+(H-T-B)/2)+') rotate(-90)" text-anchor="middle">Yards to go</text>';
+  if(s.ytg<=10){var mx=L+(99-s.yl)*cw+cw/2,my=T+(10-s.ytg)*ch+ch/2;o+='<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="7" fill="#fff" stroke="#14201A" stroke-width="2.5"/>';}
+  $('fd-map').innerHTML=o;
+}
+var PRE={a:[0,0,2,10,0,'own',50,1,3,3],b:[20,24,4,2,0,'opp',35,5,3,3],c:[23,17,4,4,0,'opp',2,2,3,3],d:[22,17,4,4,0,'opp',2,2,3,3],e:[10,10,1,8,0,'opp',2,2,3,3]};
+function preset(k){var p=PRE[k],ids=['fd-us','fd-them','fd-q','fd-min','fd-sec','fd-side','fd-line','fd-ytg','fd-to1','fd-to2'];ids.forEach(function(id,i){$(id).value=p[i];});render();}
+document.querySelectorAll('.fd-in input,.fd-in select').forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render);});
+document.querySelectorAll('[data-pre]').forEach(function(b){b.addEventListener('click',function(){preset(b.getAttribute('data-pre'));});});
+render();
+})();
+</script>
+</body>
+</html>
