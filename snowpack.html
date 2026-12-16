@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -28,8 +28,8 @@
 <h1>How early can you call a snow season?</h1>
 <p class="case-what">A snowpack forecast for four Colorado stations, backtested on up to 48 winters, with a live forecast for 2027.</p>
 <div class="case-meta"><p class="chips"><span>Forecasting</span><span>Regression</span><span>Backtesting</span><span>Prediction intervals</span><span>SQL</span><span>BigQuery</span></p></div>
-<p class="lede">The Colorado snowpack is well behind in mid-December 2026. How much does a slow start say about the winter? I tested it on up to 48 past winters, then made a dated forecast for this one.</p>
-<dl class="facts"><div><dt>Data</dt><dd>Daily readings from four automated USDA snow stations near the Front Range: Niwot, Copper Mountain, Berthoud Summit, and Loveland Basin. 64,591 station days going back to 1978, with no gaps.</dd></div><div><dt>Approach</dt><dd>Predict the April 1 snowpack from the snowpack on an earlier date, using a straight line fitted to past winters. Score it by predicting each winter from all the others, and compare against simply guessing the average.</dd></div><div><dt>Tools</dt><dd>Six SQL queries in BigQuery. The regression is written out by hand as covariance over variance, with no modeling library.</dd></div></dl><h2 class="sub">What is being forecast</h2>
+<dl class="brief"><div><dt>Question</dt><dd class="q">Colorado's snowpack is well behind this December. Does a slow start mean a bad winter?</dd></div><div><dt>Answer</dt><dd>Not reliably. A forecast made December 1 is only 8% better than guessing the average at two of four stations. By March 1 it cuts the miss by 36% to 63%. This winter is forecast below average, with an average finish still in range at three of four stations.</dd></div><div><dt>How</dt><dd>A regression written in SQL, tested by predicting each of up to 48 winters from all the others.</dd></div></dl>
+<dl class="facts"><div><dt>Data</dt><dd>Daily readings from four automated USDA snow stations near the Front Range: Niwot, Copper Mountain, Berthoud Summit, and Loveland Basin. 64,591 station days going back to 1978, with no gaps.</dd></div><div><dt>Approach</dt><dd>Predict the April 1 snowpack from the snowpack on an earlier date, using a straight line fitted to past winters. Score it by predicting each winter from all the others, and compare against simply guessing the average.</dd></div></dl><h2 class="sub">What is being forecast</h2>
 <p>Snowpack is measured as snow water: the inches of water left if the snow were melted. Depth alone depends on how fluffy the snow is. April 1 is the date water managers use as the benchmark for the season.</p>
 <p>I expected the season's peak to be the better target, since a winter that melts early looks worse on April 1 than it was. The data disagreed. At all four stations and all four forecast dates, April 1 was easier to predict than the peak.</p>
 <div class="tablewrap"><table><thead><tr><th>Correlation with the outcome</th><th>Dec 1 reading</th><th>Mar 1 reading</th></tr></thead><tbody><tr><td>April 1, range across stations</td><td>0.47 to 0.68</td><td>0.75 to 0.93</td></tr><tr><td>Season peak, range across stations</td><td>0.33 to 0.54</td><td>0.68 to 0.82</td></tr></tbody></table></div><p>At these elevations the peak usually comes after April 1, so predicting it means also predicting spring storms that have not happened yet. The further away the target, the less today's snowpack says about it.</p>

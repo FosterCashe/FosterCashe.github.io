@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -28,12 +28,12 @@
 <h1>Which ZIP codes outrun their metro?</h1>
 <p class="case-what">Predicting neighborhood home price growth in Atlanta, Chicago, and Austin, with an interactive map.</p>
 <div class="case-meta"><p class="chips"><span>Ridge and lasso</span><span>Random forest</span><span>Gradient boosting</span><span>SHAP</span><span>SQL</span><span>D3</span></p><a href="https://github.com/FosterCashe/Housing-Forecasting-">View the code on GitHub</a></div>
-<p class="lede">Home prices do not rise evenly inside a city. Over three years, one ZIP code can end up 10 to 15 points ahead of or behind its metro. We asked whether public data can tell you which ZIPs will pull ahead, and whether that beats simply assuming recent trends continue.</p>
+<dl class="brief"><div><dt>Question</dt><dd class="q">Can public data predict which neighborhoods will see home prices pull ahead of their metro?</dd></div><div><dt>Answer</dt><dd>Not reliably. Assuming every ZIP simply matches its metro had the lowest error in 14 of 21 forecasts. Models using three price history features ranked ZIPs better than the same models with all 33.</dd></div><div><dt>How</dt><dd>Four model types tested only on what was knowable at the time, against two simple guesses, in Atlanta, Chicago, and Austin.</dd></div></dl>
 <div class="mapframe">
   <iframe src="map/zip_map.html" title="Interactive map of ZIP code forecasts for Atlanta, Chicago, and Austin" loading="lazy"></iframe>
   <p class="mapnote">This is the live map. Pick a metro and a forecast year, switch between predicted, actual, and error, and hover a ZIP to see what drove its prediction. <a href="map/zip_map.html">Open the map full screen</a> or <a href="https://youtu.be/Nt3uSuA3Jac">watch the demo video</a>.</p>
 </div>
-<dl class="facts"><div><dt>The finding</dt><dd>The models did not reliably beat simple guesses. Assuming every ZIP matches its metro had the lowest error in 14 of 21 forecasts. Ridge and lasso trained on just three price history features ranked ZIPs better than the same models with all 33 features.</dd></div><div><dt>Why it matters</dt><dd>Neighborhood forecasts get published without baselines or a track record. Testing every forecast only on what was knowable at the time, against two simple guesses, is what exposed how little the extra features added.</dd></div><div><dt>Team</dt><dd>A five-person project for the Data and Visual Analytics course at Georgia Tech. I worked across all of it: the data pipeline, the models, the map, and the user study.</dd></div></dl><h2 class="sub">Data</h2>
+<dl class="facts"><div><dt>Why it matters</dt><dd>Neighborhood forecasts get published without baselines or a track record. Testing every forecast only on what was knowable at the time, against two simple guesses, is what exposed how little the extra features added.</dd></div><div><dt>Team</dt><dd>A five-person project for the Data and Visual Analytics course at Georgia Tech. I worked across all of it: the data pipeline, the models, the map, and the user study.</dd></div></dl><h2 class="sub">Data</h2>
 <p>Three public sources joined on ZIP code: Zillow home values, Redfin market activity, and Census survey data. That gave 670 ZIPs across three metros, and 616 after dropping ZIPs under 2,000 people, where survey error is large. The modeling table has one row per ZIP per year from 2012 to 2023: 7,371 rows and 33 features.</p>
 <p>The whole table is built in one SQL file with DuckDB. This is the piece that defines what we predict:</p>
 <pre><code>-- Target: each ZIP&#x27;s 3-year growth minus its metro&#x27;s median 3-year growth

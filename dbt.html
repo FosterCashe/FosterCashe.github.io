@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -28,7 +28,8 @@
 <h1>Subscription analytics in dbt</h1>
 <p class="case-what">Retention, churn, and channel value for a subscription brand, built as tested SQL models.</p>
 <div class="case-meta"><p class="chips"><span>dbt</span><span>SQL</span><span>Cohort retention</span><span>Data testing</span><span>DuckDB</span><span>Snowflake</span></p><a href="https://github.com/FosterCashe/dtc-analytics-dbt">View the code on GitHub</a></div>
-<dl class="facts"><div><dt>Problem</dt><dd>A subscription brand lives on three questions: how long do customers stay, how fast are they cancelling, and which channels bring in customers worth having. Those numbers usually get defined differently in every dashboard, so they never match.</dd></div><div><dt>Approach</dt><dd>One dbt project that turns five raw tables into a small set of tested, documented tables that every dashboard reads from. Each metric is defined once, in SQL, in one place.</dd></div><div><dt>Data</dt><dd>Simulated. The project generates about 2,500 customers, 11,400 orders, and 1,550 subscriptions for a made-up subscription brand, shaped like Shopify, Recharge, and ad platform exports. It runs locally on DuckDB and is configured for Snowflake.</dd></div></dl><h2 class="sub">How the data flows</h2>
+<dl class="brief"><div><dt>Question</dt><dd class="q">How long do customers stay, how fast do they cancel, and which channels bring in customers worth having? And can every dashboard agree on the answers?</dd></div><div><dt>Answer</dt><dd>One project defines each metric once. 13 models and 35 automated checks, all passing, turn five raw tables into retention, churn, and channel tables. The data is simulated, so the numbers show the build works, not how a real brand performed.</dd></div><div><dt>How</dt><dd>dbt and SQL, run on DuckDB and configured for Snowflake.</dd></div></dl>
+<dl class="facts"><div><dt>Approach</dt><dd>One dbt project that turns five raw tables into a small set of tested, documented tables that every dashboard reads from. Each metric is defined once, in SQL, in one place.</dd></div><div><dt>Data</dt><dd>Simulated. The project generates about 2,500 customers, 11,400 orders, and 1,550 subscriptions for a made-up subscription brand, shaped like Shopify, Recharge, and ad platform exports. It runs locally on DuckDB and is configured for Snowflake.</dd></div></dl><h2 class="sub">How the data flows</h2>
 <p>Raw tables are cleaned one for one in staging, combined into customer and subscription logic in the middle layer, then published as two core tables and three metric tables that analysts and dashboards use. There are 13 models in all.</p>
 <figure class="fig"><svg class="fig-svg" viewBox="0 0 1120 400" role="img" aria-label="Lineage diagram: five raw tables feed five staging models, which feed three business logic models, then two core tables and three metric tables.">
 <text x="100.0" y="24.0" text-anchor="middle" fill="#14201A" font-size="14" font-weight="600">Raw data</text>

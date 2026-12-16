@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -28,8 +28,8 @@
 <h1>Where does the store lose customers?</h1>
 <p class="case-what">A funnel analysis of real Google Merchandise Store data in BigQuery, ending in an A/B test design.</p>
 <div class="case-meta"><p class="chips"><span>SQL</span><span>BigQuery</span><span>GA4</span><span>Funnel analysis</span><span>A/B test design</span></p></div>
-<p class="lede">An online store gets 267,000 visitors in three months and 1.6% of them buy. Where do the rest go, is any of it fixable, and what test would prove it?</p>
-<dl class="facts"><div><dt>Data</dt><dd>Real shopping behavior from the Google Merchandise Store: 4.3 million events from 270,154 users between November 2020 and January 2021. Google publishes it as a free BigQuery dataset, with some fields scrambled for privacy.</dd></div><div><dt>Approach</dt><dd>Six SQL queries in BigQuery. Build the funnel, check that it can be trusted, split it by device and by how people arrived, put a dollar value on the biggest leak, and design the A/B test to fix it.</dd></div><div><dt>Tools</dt><dd>SQL in BigQuery on GA4 event data, which is how most ecommerce teams store their analytics.</dd></div></dl><h2 class="sub">Checking the data before trusting it</h2>
+<dl class="brief"><div><dt>Question</dt><dd class="q">267,000 visitors in three months and 1.6% buy. Where do the rest go, and is any of it fixable?</dd></div><div><dt>Answer</dt><dd>The biggest fixable leak is the product page: 84% of people who view a product never start checkout. A 10% improvement there is worth about $36,000 a quarter, and a test to prove it takes four weeks. Device is not the problem.</dd></div><div><dt>How</dt><dd>Six SQL queries on real Google Merchandise Store data, including a check that caught one broken tracking event.</dd></div></dl>
+<dl class="facts"><div><dt>Data</dt><dd>Real shopping behavior from the Google Merchandise Store: 4.3 million events from 270,154 users between November 2020 and January 2021. Google publishes it as a free BigQuery dataset, with some fields scrambled for privacy.</dd></div><div><dt>Approach</dt><dd>Six SQL queries in BigQuery. Build the funnel, check that it can be trusted, split it by device and by how people arrived, put a dollar value on the biggest leak, and design the A/B test to fix it.</dd></div></dl><h2 class="sub">Checking the data before trusting it</h2>
 <p>The first funnel had six steps, including add to cart. It came with a built-in check: the number of buyers at the end of the funnel should match the number of buyers overall. It did not. Of 4,419 buyers, only 2,903 made it through every step.</p>
 <p>So I looked at which step the buyers were missing:</p>
 <div class="tablewrap"><table><thead><tr><th>Of 4,419 buyers</th><th>Missing this step</th></tr></thead><tbody><tr><td>No product view</td><td>26</td></tr><tr><td>No add to cart</td><td>1,504</td></tr><tr><td>No begin checkout</td><td>0</td></tr><tr><td>No payment info</td><td>1</td></tr></tbody></table></div><p>One event is broken. A third of buyers have no add to cart event, and nobody buys without putting something in a cart. Every other step is recorded for almost every buyer. I dropped the cart step, and the rebuilt funnel accounts for 98.8% of buyers.</p>

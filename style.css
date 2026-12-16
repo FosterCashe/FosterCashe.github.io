@@ -62,6 +62,12 @@ main { padding-bottom:4rem; }
 .case-what, .lede { font-size:1.25rem; color:var(--muted); margin:.9rem 0 1rem; max-width:56ch; }
 .lede { color:var(--ink); margin-top:2rem; }
 .case-meta { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; align-items:baseline; padding-bottom:1.5rem; border-bottom:3px solid var(--pine); max-width:none; margin-bottom:0; }
+.brief { margin:2rem 0 2.5rem; padding:1.6rem 1.75rem; background:var(--surface); border:1px solid var(--rule); border-left:4px solid var(--saddle); border-radius:8px; display:grid; gap:1.1rem; max-width:60rem; }
+.brief > div { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:1.5rem; }
+.brief dt { font-weight:600; color:var(--pine); }
+.brief dd { margin:0; max-width:66ch; }
+.brief dd.q { font-size:1.15rem; font-weight:500; line-height:1.4; }
+@media (max-width:640px) { .brief { padding:1.25rem; } .brief > div { grid-template-columns:1fr; gap:.2rem; } }
 .facts { margin:2.25rem 0; display:grid; gap:1.5rem; }
 .facts > div { display:grid; grid-template-columns:9rem minmax(0,1fr); gap:1.5rem; }
 .facts dt { font-weight:600; color:var(--pine); }

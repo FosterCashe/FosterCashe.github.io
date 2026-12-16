@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -28,8 +28,8 @@
 <h1>Did the humidor fix Coors Field?</h1>
 <p class="case-what">Measuring what the Rockies' humidor did to scoring, using 38,000 games and a comparison group.</p>
 <div class="case-meta"><p class="chips"><span>Difference in differences</span><span>Placebo test</span><span>Causal inference</span><span>SQL</span><span>BigQuery</span></p></div>
-<p class="lede">Coors Field was the easiest place in baseball to score. In 2002 the Rockies started storing game balls in a humidor. Did scoring come down, by how much, and how sure can anyone be that the humidor did it?</p>
-<dl class="facts"><div><dt>Data</dt><dd>Every major league game from 1995 to 2010: 38,131 games, 1,288 of them at Coors Field. The game logs come from Retrosheet, which publishes them free.</dd></div><div><dt>Approach</dt><dd>Difference in differences. Compare Coors Field games with the same team's road games, before and after 2002, then run the same comparison on the other 29 teams to see whether a change this size happens by itself.</dd></div><div><dt>Tools</dt><dd>Five SQL queries in BigQuery. No modeling library, just grouped averages and one standard error.</dd></div></dl><h2 class="sub">Why the humidor exists</h2>
+<dl class="brief"><div><dt>Question</dt><dd class="q">The Rockies started storing game balls in a humidor in 2002. Did scoring come down, and was it the humidor?</dd></div><div><dt>Answer</dt><dd>Scoring at Coors Field fell 2.7 runs a game relative to the same team's road games, and no other team's park moved half as much. The humidor is the leading explanation. The drop kept growing for four more years, which one change to the baseballs does not fully explain.</dd></div><div><dt>How</dt><dd>Difference in differences on 38,131 games, with a placebo test on the other 29 teams.</dd></div></dl>
+<dl class="facts"><div><dt>Data</dt><dd>Every major league game from 1995 to 2010: 38,131 games, 1,288 of them at Coors Field. The game logs come from Retrosheet, which publishes them free.</dd></div><div><dt>Approach</dt><dd>Difference in differences. Compare Coors Field games with the same team's road games, before and after 2002, then run the same comparison on the other 29 teams to see whether a change this size happens by itself.</dd></div></dl><h2 class="sub">Why the humidor exists</h2>
 <p>Denver's air is thin and dry. Thin air lets a batted ball carry farther, and a ball that dries out gets lighter and bouncier. Starting in 2002 the Rockies kept game balls in a climate-controlled chamber, which <a href="https://www.mlb.com/news/rockies-humidor-stories">MLB.com</a> describes as held at 70 degrees and 50% humidity.</p>
 <h2 class="sub">What to compare against</h2>
 <p>Comparing Coors Field before and after 2002 is not enough by itself. Scoring across baseball moved in these years, from 10.3 runs a game in 2000 to 9.2 in 2002, so some drop at Coors Field would have happened anyway.</p>
