@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When do NFL players decline?, Foster Sicotte</title>
+<meta name="description" content="Aging curves for fantasy football, and why the obvious way to compute them gives the wrong answer.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Foster Sicotte</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-resume" href="resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<article class="case">
+<p class="crumb"><a href="index.html#projects">All projects</a></p>
+<h1>When do NFL players decline?</h1>
+<p class="case-what">Aging curves for fantasy football, and why the obvious way to compute them gives the wrong answer.</p>
+<div class="case-meta"><p class="chips"><span>Survivorship bias</span><span>Selection bias</span><span>Window functions</span><span>SQL</span><span>BigQuery</span></p></div>
+<dl class="brief"><div><dt>Question</dt><dd class="q">At what age do NFL skill players start to decline, and how fast?</dd></div><div><dt>Answer</dt><dd>Running backs peak at 23 to 25 and receivers at 25 to 26, then lose ground every year. Quarterbacks hold steady into their early thirties. The obvious method, averaging by age, hides all of this: it shows running backs improving through 30, because only the best ones are still playing.</dd></div><div><dt>How</dt><dd>Year-over-year changes for the same players across 14,779 player seasons, in SQL, cross-checked with a second method.</dd></div></dl>
+<h2 class="sub">The obvious method</h2>
+<p>To see how players age, average fantasy points per game at each age. I did that for every running back, receiver, tight end, and quarterback season since 1999 with at least 8 games: 14,779 player seasons, scored in half-PPR.</p>
+<p>Running backs average 7.0 points a game at 23, 7.3 at 26, and 7.9 at 30. By this method they keep improving into their thirties. Tight ends peak at 36.</p>
+<h2 class="sub">Why it is wrong</h2>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 300" role="img" aria-label="Number of running backs with at least 8 games by age. 399 at age 24, 86 at age 30, 9 at age 34.">
+<line x1="48" x2="736" y1="254.0" y2="254.0" stroke="#14201A"/>
+<text x="38.0" y="258.5" text-anchor="end" fill="#5C6B63" font-size="13">0</text>
+<line x1="48" x2="736" y1="199.7" y2="199.7" stroke="#DFE7E2"/>
+<text x="38.0" y="204.2" text-anchor="end" fill="#5C6B63" font-size="13">100</text>
+<line x1="48" x2="736" y1="145.4" y2="145.4" stroke="#DFE7E2"/>
+<text x="38.0" y="149.9" text-anchor="end" fill="#5C6B63" font-size="13">200</text>
+<line x1="48" x2="736" y1="91.1" y2="91.1" stroke="#DFE7E2"/>
+<text x="38.0" y="95.6" text-anchor="end" fill="#5C6B63" font-size="13">300</text>
+<line x1="48" x2="736" y1="36.9" y2="36.9" stroke="#DFE7E2"/>
+<text x="38.0" y="41.4" text-anchor="end" fill="#5C6B63" font-size="13">400</text>
+<g><title>Age 21: 85 running backs, averaging 8.3 points per game</title><rect x="48.0" y="26" width="49.1" height="228" fill="transparent"/><path d="M53.0,254.0 V211.9 q0,-4 4,-4 H88.1 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="72.6" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">21</text>
+<g><title>Age 22: 238 running backs, averaging 7.2 points per game</title><rect x="97.1" y="26" width="49.1" height="228" fill="transparent"/><path d="M102.1,254.0 V128.8 q0,-4 4,-4 H137.3 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="121.7" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">22</text>
+<g><title>Age 23: 368 running backs, averaging 7.0 points per game</title><rect x="146.3" y="26" width="49.1" height="228" fill="transparent"/><path d="M151.3,254.0 V58.2 q0,-4 4,-4 H186.4 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="170.9" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">23</text>
+<g><title>Age 24: 399 running backs, averaging 6.8 points per game</title><rect x="195.4" y="26" width="49.1" height="228" fill="transparent"/><path d="M200.4,254.0 V41.4 q0,-4 4,-4 H235.6 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="220.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">24</text>
+<text x="220.0" y="30.4" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">399</text>
+<g><title>Age 25: 349 running backs, averaging 7.0 points per game</title><rect x="244.6" y="26" width="49.1" height="228" fill="transparent"/><path d="M249.6,254.0 V68.5 q0,-4 4,-4 H284.7 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="269.1" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">25</text>
+<g><title>Age 26: 311 running backs, averaging 7.3 points per game</title><rect x="293.7" y="26" width="49.1" height="228" fill="transparent"/><path d="M298.7,254.0 V89.2 q0,-4 4,-4 H333.9 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="318.3" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">26</text>
+<g><title>Age 27: 266 running backs, averaging 7.2 points per game</title><rect x="342.9" y="26" width="49.1" height="228" fill="transparent"/><path d="M347.9,254.0 V113.6 q0,-4 4,-4 H383.0 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="367.4" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">27</text>
+<text x="367.4" y="102.6" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">266</text>
+<g><title>Age 28: 206 running backs, averaging 7.4 points per game</title><rect x="392.0" y="26" width="49.1" height="228" fill="transparent"/><path d="M397.0,254.0 V146.2 q0,-4 4,-4 H432.1 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="416.6" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">28</text>
+<g><title>Age 29: 136 running backs, averaging 7.7 points per game</title><rect x="441.1" y="26" width="49.1" height="228" fill="transparent"/><path d="M446.1,254.0 V184.2 q0,-4 4,-4 H481.3 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="465.7" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">29</text>
+<g><title>Age 30: 86 running backs, averaging 7.8 points per game</title><rect x="490.3" y="26" width="49.1" height="228" fill="transparent"/><path d="M495.3,254.0 V211.3 q0,-4 4,-4 H530.4 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="514.9" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">30</text>
+<text x="514.9" y="200.3" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">86</text>
+<g><title>Age 31: 67 running backs, averaging 7.6 points per game</title><rect x="539.4" y="26" width="49.1" height="228" fill="transparent"/><path d="M544.4,254.0 V221.6 q0,-4 4,-4 H579.6 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="564.0" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">31</text>
+<g><title>Age 32: 43 running backs, averaging 6.2 points per game</title><rect x="588.6" y="26" width="49.1" height="228" fill="transparent"/><path d="M593.6,254.0 V234.7 q0,-4 4,-4 H628.7 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="613.1" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">32</text>
+<g><title>Age 33: 24 running backs, averaging 6.0 points per game</title><rect x="637.7" y="26" width="49.1" height="228" fill="transparent"/><path d="M642.7,254.0 V245.0 q0,-4 4,-4 H677.9 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="662.3" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">33</text>
+<text x="662.3" y="234.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">24</text>
+<g><title>Age 34: 9 running backs, averaging 4.8 points per game</title><rect x="686.9" y="26" width="49.1" height="228" fill="transparent"/><path d="M691.9,254.0 V253.1 q0,-4 4,-4 H727.0 q4,0 4,4 V254.0 Z" fill="#9A6534"/></g>
+<text x="711.4" y="274.0" text-anchor="middle" fill="#5C6B63" font-size="13">34</text>
+<text x="392.0" y="296.0" text-anchor="middle" fill="#5C6B63" font-size="13">Running backs with at least 8 games in a season, by age, 1999 to 2025</text></svg><figcaption>399 running backs played a meaningful season at 24. 86 did at 30.</figcaption></figure><p>The players who disappear did not get worse in the data. They left it. The 86 running backs still playing at 30 are the ones good enough to keep a job, so the average at 30 is an average of stars compared against an average of everyone at 24. The tight end peak at 36 is five players.</p>
+<p>This is survivorship bias, and it shows up well outside football: average tenure of current customers, returns of funds that still exist, satisfaction among people who answered the survey.</p>
+<h2 class="sub">The fix: follow the same players</h2>
+<p>Pair each player's season with his own next season and average the change. Nobody is compared with a different group of people. Adding up the yearly changes gives a curve.</p>
+<pre><code>WITH pairs AS (
+  SELECT a.position, a.age, b.ppg - a.ppg AS change
+  FROM `fantasy.scored` a
+  JOIN `fantasy.scored` b
+    ON a.player_id = b.player_id      -- the same player
+   AND b.season = a.season + 1        -- one year later
+)
+SELECT position, age, COUNT(*) AS pairs,
+       ROUND(AVG(change), 2) AS avg_change_next_year
+FROM pairs
+GROUP BY position, age
+ORDER BY position, age</code></pre>
+<figure class="fig"><svg class="fig-svg" viewBox="0 0 760 716" role="img" aria-label="Aging curves for four positions, ages 21 to 33, relative to age 26. The simple average stays flat or rises with age. Following the same players shows running backs and receivers losing several points a game by their early thirties, tight ends losing less, and quarterbacks holding steady.">
+<line x1="40" x2="64" y1="16" y2="16" stroke="#9A6534" stroke-width="2.5"/><text x="72.0" y="20.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Simple average by age</text>
+<rect x="270" y="9" width="24" height="14" fill="#1E5B45" fill-opacity=".22" stroke="#1E5B45" stroke-width="1.5"/><text x="302.0" y="20.5" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Following the same players (range of two methods)</text>
+<text x="40.0" y="48.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Running backs</text>
+<line x1="40" x2="370" y1="62.0" y2="62.0" stroke="#DFE7E2"/>
+<text x="32.0" y="66.5" text-anchor="end" fill="#5C6B63" font-size="13">+2</text>
+<line x1="40" x2="370" y1="107.5" y2="107.5" stroke="#5C6B63" stroke-dasharray="3 3"/>
+<text x="32.0" y="112.0" text-anchor="end" fill="#5C6B63" font-size="13">0</text>
+<line x1="40" x2="370" y1="175.6" y2="175.6" stroke="#DFE7E2"/>
+<text x="32.0" y="180.1" text-anchor="end" fill="#5C6B63" font-size="13">−3</text>
+<line x1="40" x2="370" y1="243.8" y2="243.8" stroke="#DFE7E2"/>
+<text x="32.0" y="248.3" text-anchor="end" fill="#5C6B63" font-size="13">−6</text>
+<line x1="40" x2="370" y1="312.0" y2="312.0" stroke="#DFE7E2"/>
+<text x="32.0" y="316.5" text-anchor="end" fill="#5C6B63" font-size="13">−9</text>
+<text x="40.0" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">21</text>
+<text x="122.5" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">24</text>
+<text x="205.0" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">27</text>
+<text x="287.5" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">30</text>
+<text x="370.0" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">33</text>
+<polygon points="40.0,165.4 67.5,138.8 95.0,103.8 122.5,104.0 150.0,108.1 177.5,107.5 205.0,119.7 232.5,133.8 260.0,155.6 287.5,186.1 315.0,219.0 342.5,261.3 370.0,302.5 370.0,162.5 342.5,165.6 315.0,141.5 287.5,137.5 260.0,134.0 232.5,125.6 205.0,113.1 177.5,107.5 150.0,106.8 122.5,106.5 95.0,105.9 67.5,124.3 40.0,124.3" fill="#1E5B45" fill-opacity=".22"/>
+<polyline points="40.0,165.4 67.5,138.8 95.0,103.8 122.5,104.0 150.0,108.1 177.5,107.5 205.0,119.7 232.5,133.8 260.0,155.6 287.5,186.1 315.0,219.0 342.5,261.3 370.0,302.5" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="40.0,124.3 67.5,124.3 95.0,105.9 122.5,106.5 150.0,106.8 177.5,107.5 205.0,113.1 232.5,125.6 260.0,134.0 287.5,137.5 315.0,141.5 342.5,165.6 370.0,162.5" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="40.0,85.9 67.5,109.7 95.0,115.2 122.5,118.4 150.0,116.1 177.5,107.5 205.0,110.2 232.5,105.9 260.0,99.7 287.5,95.6 315.0,100.6 342.5,132.5 370.0,136.5" fill="none" stroke="#9A6534" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>Running backs, age 21 (85 players): simple average +0.9, same players -0.7 to -2.5 points per game against age 26</title><rect x="26.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 22 (238 players): simple average -0.1, same players -0.7 to -1.4 points per game against age 26</title><rect x="53.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 23 (368 players): simple average -0.3, same players +0.1 to +0.2 points per game against age 26</title><rect x="81.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 24 (399 players): simple average -0.5, same players +0.0 to +0.1 points per game against age 26</title><rect x="108.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 25 (349 players): simple average -0.4, same players +0.0 to -0.0 points per game against age 26</title><rect x="136.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 26 (311 players): simple average +0.0, same players +0.0 to +0.0 points per game against age 26</title><rect x="163.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 27 (266 players): simple average -0.1, same players -0.2 to -0.5 points per game against age 26</title><rect x="191.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 28 (206 players): simple average +0.1, same players -0.8 to -1.2 points per game against age 26</title><rect x="218.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 29 (136 players): simple average +0.3, same players -1.2 to -2.1 points per game against age 26</title><rect x="246.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 30 (86 players): simple average +0.5, same players -1.3 to -3.5 points per game against age 26</title><rect x="273.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 31 (67 players): simple average +0.3, same players -1.5 to -4.9 points per game against age 26</title><rect x="301.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 32 (43 players): simple average -1.1, same players -2.6 to -6.8 points per game against age 26</title><rect x="328.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Running backs, age 33 (24 players): simple average -1.3, same players -2.4 to -8.6 points per game against age 26</title><rect x="356.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<text x="420.0" y="48.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Wide receivers</text>
+<line x1="420" x2="750" y1="62.0" y2="62.0" stroke="#DFE7E2"/>
+<line x1="420" x2="750" y1="107.5" y2="107.5" stroke="#5C6B63" stroke-dasharray="3 3"/>
+<line x1="420" x2="750" y1="175.6" y2="175.6" stroke="#DFE7E2"/>
+<line x1="420" x2="750" y1="243.8" y2="243.8" stroke="#DFE7E2"/>
+<line x1="420" x2="750" y1="312.0" y2="312.0" stroke="#DFE7E2"/>
+<text x="420.0" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">21</text>
+<text x="502.5" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">24</text>
+<text x="585.0" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">27</text>
+<text x="667.5" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">30</text>
+<text x="750.0" y="330.0" text-anchor="middle" fill="#5C6B63" font-size="12">33</text>
+<polygon points="420.0,186.5 447.5,150.0 475.0,126.8 502.5,118.6 530.0,107.0 557.5,107.5 585.0,115.4 612.5,133.8 640.0,146.3 667.5,169.0 695.0,182.5 722.5,221.3 750.0,250.0 750.0,155.4 722.5,146.3 695.0,130.6 667.5,133.8 640.0,123.8 612.5,119.7 585.0,109.5 557.5,107.5 530.0,110.2 502.5,117.9 475.0,122.7 447.5,130.6 420.0,139.5" fill="#1E5B45" fill-opacity=".22"/>
+<polyline points="420.0,186.5 447.5,150.0 475.0,126.8 502.5,118.6 530.0,107.0 557.5,107.5 585.0,115.4 612.5,133.8 640.0,146.3 667.5,169.0 695.0,182.5 722.5,221.3 750.0,250.0" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="420.0,139.5 447.5,130.6 475.0,122.7 502.5,117.9 530.0,110.2 557.5,107.5 585.0,109.5 612.5,119.7 640.0,123.8 667.5,133.8 695.0,130.6 722.5,146.3 750.0,155.4" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="420.0,108.1 447.5,128.1 475.0,128.8 502.5,127.5 530.0,113.8 557.5,107.5 585.0,102.7 612.5,105.2 640.0,102.0 667.5,105.0 695.0,86.1 722.5,85.0 750.0,95.2" fill="none" stroke="#9A6534" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>Wide receivers, age 21 (113 players): simple average -0.0, same players -1.4 to -3.5 points per game against age 26</title><rect x="406.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 22 (360 players): simple average -0.9, same players -1.0 to -1.9 points per game against age 26</title><rect x="433.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 23 (532 players): simple average -0.9, same players -0.7 to -0.8 points per game against age 26</title><rect x="461.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 24 (544 players): simple average -0.9, same players -0.5 to -0.5 points per game against age 26</title><rect x="488.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 25 (489 players): simple average -0.3, same players -0.1 to +0.0 points per game against age 26</title><rect x="516.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 26 (420 players): simple average +0.0, same players +0.0 to +0.0 points per game against age 26</title><rect x="543.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 27 (358 players): simple average +0.2, same players -0.1 to -0.3 points per game against age 26</title><rect x="571.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 28 (291 players): simple average +0.1, same players -0.5 to -1.2 points per game against age 26</title><rect x="598.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 29 (244 players): simple average +0.2, same players -0.7 to -1.7 points per game against age 26</title><rect x="626.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 30 (188 players): simple average +0.1, same players -1.2 to -2.7 points per game against age 26</title><rect x="653.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 31 (127 players): simple average +0.9, same players -1.0 to -3.3 points per game against age 26</title><rect x="681.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 32 (93 players): simple average +1.0, same players -1.7 to -5.0 points per game against age 26</title><rect x="708.8" y="62" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Wide receivers, age 33 (66 players): simple average +0.5, same players -2.1 to -6.3 points per game against age 26</title><rect x="736.2" y="62" width="27.5" height="250" fill="transparent"/></g>
+<text x="40.0" y="374.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Tight ends</text>
+<line x1="40" x2="370" y1="388.0" y2="388.0" stroke="#DFE7E2"/>
+<text x="32.0" y="392.5" text-anchor="end" fill="#5C6B63" font-size="13">+2</text>
+<line x1="40" x2="370" y1="433.5" y2="433.5" stroke="#5C6B63" stroke-dasharray="3 3"/>
+<text x="32.0" y="438.0" text-anchor="end" fill="#5C6B63" font-size="13">0</text>
+<line x1="40" x2="370" y1="501.6" y2="501.6" stroke="#DFE7E2"/>
+<text x="32.0" y="506.1" text-anchor="end" fill="#5C6B63" font-size="13">−3</text>
+<line x1="40" x2="370" y1="569.8" y2="569.8" stroke="#DFE7E2"/>
+<text x="32.0" y="574.3" text-anchor="end" fill="#5C6B63" font-size="13">−6</text>
+<line x1="40" x2="370" y1="638.0" y2="638.0" stroke="#DFE7E2"/>
+<text x="32.0" y="642.5" text-anchor="end" fill="#5C6B63" font-size="13">−9</text>
+<text x="40.0" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">21</text>
+<text x="122.5" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">24</text>
+<text x="205.0" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">27</text>
+<text x="287.5" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">30</text>
+<text x="370.0" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">33</text>
+<polygon points="40.0,515.3 67.5,473.5 95.0,452.5 122.5,437.3 150.0,429.8 177.5,433.5 205.0,441.6 232.5,443.5 260.0,445.7 287.5,460.3 315.0,474.8 342.5,484.4 370.0,495.5 370.0,452.1 342.5,454.4 315.0,448.5 287.5,443.9 260.0,439.6 232.5,438.7 205.0,438.5 177.5,433.5 150.0,430.3 122.5,436.2 95.0,447.5 67.5,452.1 40.0,465.3" fill="#1E5B45" fill-opacity=".22"/>
+<polyline points="40.0,515.3 67.5,473.5 95.0,452.5 122.5,437.3 150.0,429.8 177.5,433.5 205.0,441.6 232.5,443.5 260.0,445.7 287.5,460.3 315.0,474.8 342.5,484.4 370.0,495.5" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="40.0,465.3 67.5,452.1 95.0,447.5 122.5,436.2 150.0,430.3 177.5,433.5 205.0,438.5 232.5,438.7 260.0,439.6 287.5,443.9 315.0,448.5 342.5,454.4 370.0,452.1" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="40.0,416.0 67.5,431.9 95.0,442.8 122.5,440.7 150.0,436.6 177.5,433.5 205.0,436.2 232.5,431.0 260.0,430.5 287.5,432.3 315.0,431.6 342.5,429.6 370.0,414.1" fill="none" stroke="#9A6534" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>Tight ends, age 21 (30 players): simple average +0.8, same players -1.4 to -3.6 points per game against age 26</title><rect x="26.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 22 (104 players): simple average +0.1, same players -0.8 to -1.8 points per game against age 26</title><rect x="53.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 23 (196 players): simple average -0.4, same players -0.6 to -0.8 points per game against age 26</title><rect x="81.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 24 (260 players): simple average -0.3, same players -0.1 to -0.2 points per game against age 26</title><rect x="108.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 25 (260 players): simple average -0.1, same players +0.1 to +0.2 points per game against age 26</title><rect x="136.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 26 (225 players): simple average +0.0, same players +0.0 to +0.0 points per game against age 26</title><rect x="163.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 27 (200 players): simple average -0.1, same players -0.2 to -0.4 points per game against age 26</title><rect x="191.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 28 (173 players): simple average +0.1, same players -0.2 to -0.4 points per game against age 26</title><rect x="218.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 29 (145 players): simple average +0.1, same players -0.3 to -0.5 points per game against age 26</title><rect x="246.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 30 (116 players): simple average +0.1, same players -0.5 to -1.2 points per game against age 26</title><rect x="273.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 31 (77 players): simple average +0.1, same players -0.7 to -1.8 points per game against age 26</title><rect x="301.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 32 (51 players): simple average +0.2, same players -0.9 to -2.2 points per game against age 26</title><rect x="328.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Tight ends, age 33 (31 players): simple average +0.8, same players -0.8 to -2.7 points per game against age 26</title><rect x="356.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<text x="420.0" y="374.0" text-anchor="start" fill="#14201A" font-size="13" font-weight="600">Quarterbacks</text>
+<line x1="420" x2="750" y1="388.0" y2="388.0" stroke="#DFE7E2"/>
+<line x1="420" x2="750" y1="433.5" y2="433.5" stroke="#5C6B63" stroke-dasharray="3 3"/>
+<line x1="420" x2="750" y1="501.6" y2="501.6" stroke="#DFE7E2"/>
+<line x1="420" x2="750" y1="569.8" y2="569.8" stroke="#DFE7E2"/>
+<line x1="420" x2="750" y1="638.0" y2="638.0" stroke="#DFE7E2"/>
+<text x="420.0" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">21</text>
+<text x="502.5" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">24</text>
+<text x="585.0" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">27</text>
+<text x="667.5" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">30</text>
+<text x="750.0" y="656.0" text-anchor="middle" fill="#5C6B63" font-size="12">33</text>
+<polygon points="420.0,560.5 447.5,467.5 475.0,433.0 502.5,418.0 530.0,419.1 557.5,433.5 585.0,419.1 612.5,419.8 640.0,416.0 667.5,404.4 695.0,426.0 722.5,433.2 750.0,429.1 750.0,415.5 722.5,419.4 695.0,418.2 667.5,406.2 640.0,413.2 612.5,415.3 585.0,415.3 557.5,433.5 530.0,417.1 502.5,411.9 475.0,423.2 447.5,443.5 420.0,486.4" fill="#1E5B45" fill-opacity=".22"/>
+<polyline points="420.0,560.5 447.5,467.5 475.0,433.0 502.5,418.0 530.0,419.1 557.5,433.5 585.0,419.1 612.5,419.8 640.0,416.0 667.5,404.4 695.0,426.0 722.5,433.2 750.0,429.1" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="420.0,486.4 447.5,443.5 475.0,423.2 502.5,411.9 530.0,417.1 557.5,433.5 585.0,415.3 612.5,415.3 640.0,413.2 667.5,406.2 695.0,418.2 722.5,419.4 750.0,415.5" fill="none" stroke="#1E5B45" stroke-width="1.5"/>
+<polyline points="420.0,477.3 447.5,423.0 475.0,423.9 502.5,424.4 530.0,433.5 557.5,433.5 585.0,413.7 612.5,421.4 640.0,416.0 667.5,414.1 695.0,423.0 722.5,417.1 750.0,418.2" fill="none" stroke="#9A6534" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>Quarterbacks, age 21 (14 players): simple average -1.9, same players -2.3 to -5.6 points per game against age 26</title><rect x="406.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 22 (48 players): simple average +0.5, same players -0.4 to -1.5 points per game against age 26</title><rect x="433.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 23 (79 players): simple average +0.4, same players +0.5 to +0.0 points per game against age 26</title><rect x="461.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 24 (95 players): simple average +0.4, same players +0.9 to +0.7 points per game against age 26</title><rect x="488.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 25 (91 players): simple average -0.0, same players +0.7 to +0.6 points per game against age 26</title><rect x="516.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 26 (80 players): simple average +0.0, same players +0.0 to +0.0 points per game against age 26</title><rect x="543.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 27 (77 players): simple average +0.9, same players +0.8 to +0.6 points per game against age 26</title><rect x="571.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 28 (82 players): simple average +0.5, same players +0.8 to +0.6 points per game against age 26</title><rect x="598.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 29 (63 players): simple average +0.8, same players +0.9 to +0.8 points per game against age 26</title><rect x="626.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 30 (58 players): simple average +0.8, same players +1.2 to +1.3 points per game against age 26</title><rect x="653.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 31 (56 players): simple average +0.5, same players +0.7 to +0.3 points per game against age 26</title><rect x="681.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 32 (44 players): simple average +0.7, same players +0.6 to +0.0 points per game against age 26</title><rect x="708.8" y="388" width="27.5" height="250" fill="transparent"/></g>
+<g><title>Quarterbacks, age 33 (40 players): simple average +0.7, same players +0.8 to +0.2 points per game against age 26</title><rect x="736.2" y="388" width="27.5" height="250" fill="transparent"/></g>
+<text x="380.0" y="712.0" text-anchor="middle" fill="#5C6B63" font-size="13">Age. Vertical scale is half-PPR points per game compared with age 26.</text></svg><figcaption>All four panels share one scale. Hover for the numbers at each age.</figcaption></figure><p>The two methods disagree almost everywhere past 27. At 30, the simple average has running backs half a point above their age 26 level. Following the same players puts them 1.3 to 3.5 points below it.</p>
+<div class="tablewrap"><table><thead><tr><th>Points per game at 30 against 26</th><th>Simple average</th><th>Same players</th></tr></thead><tbody><tr><td>Running backs</td><td>+0.5</td><td>−1.3 to −3.5</td></tr><tr><td>Wide receivers</td><td>+0.1</td><td>−1.2 to −2.7</td></tr><tr><td>Tight ends</td><td>+0.1</td><td>−0.5 to −1.2</td></tr><tr><td>Quarterbacks</td><td>+0.8</td><td>+1.2 to +1.3</td></tr></tbody></table></div><dl class="facts"><div><dt>Running backs</dt><dd>Peak from 23 to 25, then decline every year. The yearly loss grows from about half a point at 26 to nearly two points by 31.</dd></div><div><dt>Wide receivers</dt><dd>Improve through 24, peak at 25 and 26, then decline steadily. They hold up about two years longer than running backs.</dd></div><div><dt>Tight ends</dt><dd>Slow to develop, improving through 24. The decline after 26 is the gentlest of the three.</dd></div><div><dt>Quarterbacks</dt><dd>The one position where both methods agree. Roughly flat from 23 to 33. The yearly change is small and mixed until 33 and 34, when it turns clearly negative.</dd></div></dl><h2 class="sub">Why there is a range</h2>
+<p>Following the same players year to year has a bias of its own. A player who has a lucky season is more likely to be given another, and luck does not repeat, so the method overstates decline. The second method compares each season with that player's own career average, which leans the other way and understates it.</p>
+<p>I report both as a range because the truth sits between them. What neither supports is the simple average.</p>
+<h2 class="sub">For a dynasty league: the next three years</h2>
+<p>Decline is only half the risk. The other half is not playing at all. This puts both together for a player who is a regular today.</p>
+<div class="tablewrap"><table><thead><tr><th>Age now</th><th>RB change</th><th>RB still a regular</th><th>WR change</th><th>WR still a regular</th><th>TE change</th><th>TE still a regular</th><th>QB change</th><th>QB still a regular</th></tr></thead><tbody><tr><td>22</td><td>+1.4</td><td>36%</td><td>+1.9</td><td>40%</td><td>+1.9</td><td>40%</td><td>+2.1</td><td>39%</td></tr><tr><td>24</td><td>−0.7</td><td>31%</td><td>+0.1</td><td>34%</td><td>−0.2</td><td>36%</td><td>−0.1</td><td>35%</td></tr><tr><td>26</td><td>−2.1</td><td>28%</td><td>−1.7</td><td>36%</td><td>−0.5</td><td>35%</td><td>+0.8</td><td>36%</td></tr><tr><td>28</td><td>−3.7</td><td>18%</td><td>−2.1</td><td>31%</td><td>−1.4</td><td>27%</td><td>−0.3</td><td>33%</td></tr><tr><td>30</td><td>−5.1</td><td>16%</td><td>−3.6</td><td>26%</td><td>−1.6</td><td>16%</td><td>−1.1</td><td>33%</td></tr></tbody></table></div><p class="tnote">Change is the expected move in points per game over three seasons, from the year-over-year method, so read it as the pessimistic end. Still a regular means at least 8 games in each of the next three seasons, treating each year as independent. Regulars include part-time players, so an established starter's odds are better than these.</p>
+<p>The second column in each pair is the one that surprised me. A 24-year-old running back who is a regular today has about a one in three chance of being a regular for each of the next three seasons. Staying on the field matters more than the slope of the curve.</p>
+<dl class="facts"><div><dt>Limits</dt><dd>Points per game ignores missed games, so injury shows up in the second column and not the first. The 8 game cutoff is a judgment call. Samples get thin past 31: the running back figure at 33 rests on 8 pairs of seasons.</dd></div><div><dt>What changes over 27 seasons</dt><dd>The league has changed. Running backs share carries more than they did in 1999 and passing volume is up, so a curve averaged over the whole period may not match today exactly.</dd></div><div><dt>Averages hide types</dt><dd>A position average blends power backs and receiving backs, deep threats and slot receivers. Individual players age differently.</dd></div></dl><p class="tnote">Data: nflverse player stats and player records, regular seasons 1999 to 2025.</p>
+<p class="next">Next project: <a href="housing.html">Which ZIP codes outrun their metro?</a></p>
+</article>
+</main>
+<footer class="foot">
+  <span>Foster Sicotte, Boulder, Colorado</span>
+  <span><a href="mailto:foster.sicotte@gmail.com">Email</a> <a href="https://www.linkedin.com/in/fostersicotte/">LinkedIn</a> <a href="https://github.com/FosterCashe">GitHub</a></span>
+</footer>
+
+</body>
+</html>
