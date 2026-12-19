@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header class="top">
@@ -28,7 +28,7 @@
 <h1>Do pistol rounds decide the map?</h1>
 <p class="case-what">A Counter-Strike question, answered with about 10,600 professional maps.</p>
 <div class="case-meta"><p class="chips"><span>Bayesian logistic regression</span><span>Prior sensitivity</span><span>PyMC</span></p><a href="https://github.com/FosterCashe/cs-pistol-bayesian">View the code on GitHub</a></div>
-<dl class="brief"><div><dt>Question</dt><dd class="q">Players say pistol rounds matter more than any other round. Is that true, or do better teams just win more of everything?</dd></div><div><dt>Answer</dt><dd>It holds up. Among closely ranked teams, each pistol round win multiplies the odds of winning the map by about 2.3. Starting side made no difference, and the answer did not depend on the model's assumptions.</dd></div><div><dt>How</dt><dd>Bayesian logistic regression on about 10,600 professional maps, fit three ways.</dd></div></dl>
+<dl class="brief"><div><dt>Question</dt><dd class="q">Players say pistol rounds matter more than any other round. Is that true, or do better teams just win more of everything?</dd></div><div><dt>Answer</dt><dd>It's true. Among closely ranked teams, each pistol round win multiplies the odds of winning the map by about 2.3. Starting side made no difference, and I got the same answer whichever assumptions I gave the model.</dd></div><div><dt>How</dt><dd>A regression on about 10,600 professional maps, fit three ways to make sure my assumptions weren't driving the answer.</dd></div><div><dt>What I'd do</dt><dd>If I coached a team, I'd give pistol rounds more practice time than two rounds out of 24 would suggest.</dd></div></dl>
 <dl class="facts"><div><dt>Approach</dt><dd>Bayesian logistic regression on closely ranked teams only, controlling for rank difference and starting side. I fit it with informative priors, vague priors, and a standard regression to see whether the priors drove the answer.</dd></div></dl><figure class="fig"><svg class="fig-svg" viewBox="0 0 760 240" role="img" aria-label="Map win rate by pistol round outcome">
 <line x1="450.0" x2="450.0" y1="26" y2="210" stroke="#5C6B63" stroke-dasharray="4 4" stroke-width="1.5"/>
 <text x="450.0" y="20.0" text-anchor="middle" fill="#14201A" font-size="13" font-weight="600">Even odds</text>

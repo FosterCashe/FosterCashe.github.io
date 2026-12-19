@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header class="top">
@@ -28,7 +28,7 @@
 <h1>Flu outbreak simulator</h1>
 <p class="case-what">How far does one sick kid spread the flu through a classroom?</p>
 <div class="case-meta"><p class="chips"><span>Monte Carlo simulation</span><span>Probability</span><span>Python</span></p></div>
-<dl class="brief"><div><dt>Question</dt><dd class="q">One kid arrives at school with the flu. How far does it spread through a class of 51?</dd></div><div><dt>Answer</dt><dd>About 18 kids on average, but the average hides two very different outcomes: one time in five it infects nobody, and otherwise it usually reaches most of the class. With 60% of the class immunized, the average drops to about 2.</dd></div><div><dt>How</dt><dd>A Monte Carlo simulation, 100,000 outbreaks in the full study, with a version that runs in your browser.</dd></div></dl>
+<dl class="brief"><div><dt>Question</dt><dd class="q">One kid arrives at school with the flu. How far does it spread through a class of 51?</dd></div><div><dt>Answer</dt><dd>About 18 kids on average, but almost no outbreak actually looks like that. One time in five it infects nobody, and the rest of the time it usually reaches most of the class. With 60% of the class immunized, the average drops to about 2.</dd></div><div><dt>How</dt><dd>A Monte Carlo simulation, 100,000 outbreaks in the full study, with a version that runs in your browser.</dd></div><div><dt>What I'd do</dt><dd>Report how often an outbreak dies out alongside the average. The average by itself would mislead a school.</dd></div></dl>
 <p class="lede">A classroom of 51 kids. One arrives infectious. Each day, every healthy kid has a 1% chance of catching it from each infectious classmate, and anyone infected is contagious for three days. This runs the model in your browser.</p>
 <div class="sim">
   <div class="sim-controls">
@@ -42,7 +42,7 @@
   </dl>
   <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Histogram of total kids infected across simulated outbreaks"></svg>
 </div>
-<dl class="facts"><div><dt>What it shows</dt><dd>Outbreaks split into two kinds. About one time in five the first kid infects nobody and it ends there. When it does spread, it usually reaches most of the class. The average of 18 describes almost no actual outbreak.</dd></div><div><dt>Context</dt><dd>A solo project for a Georgia Tech simulation course, written up as a full report with the derivations checked against the simulated results.</dd></div></dl>
+<dl class="facts"><div><dt>What it shows</dt><dd>Outbreaks split into two kinds. About one time in five the first kid infects nobody and it ends there. When it does spread, it usually reaches most of the class. So the average of 18 is a number that almost never actually happens.</dd></div><div><dt>Context</dt><dd>A solo project for a Georgia Tech simulation course, written up as a full report with the derivations checked against the simulated results.</dd></div></dl>
 <p class="next">Next project: <a href="peakweek.html">Peakweek</a></p>
 </article>
 </main>
