@@ -4,13 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foster Sicotte, senior data analyst</title>
-<meta name="description" content="Portfolio of Foster Sicotte, a senior data analyst in Boulder, Colorado. Forecasting, Bayesian modeling, experimentation, and SQL.">
+<meta name="description" content="Portfolio of Foster Sicotte, a senior data analyst in Boulder, Colorado. SQL, business intelligence, customer analytics and revenue forecasting.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/400.css">
 <link rel="stylesheet" href="style.css?v=15">
-</head>
+<style>
+.impact{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin:2rem 0 0}
+.impact div{border-left:3px solid var(--tan-line);padding-left:1rem;font-size:1rem}
+.impact strong{display:block;color:var(--pine);font-size:1.28rem;margin-bottom:.25rem}
+.more-link{margin:1.4rem 0 0;font-weight:600}
+#projects{padding-top:3rem}
+#projects .card:first-child img,#more .card:first-child img{object-fit:contain}
+.hero{padding-block:2.5rem}
+.hero h1{max-width:none}
+.card-body,.hero>div{min-width:0}
+.chips span{white-space:normal}
+@media(max-width:48rem){
+.impact{grid-template-columns:1fr;gap:1rem}
+.hero{padding:1.5rem;gap:1rem}
+.hero .photo{width:80px;height:80px}
+.hero .sub{font-size:1rem;margin-top:.75rem}
+.hero .cta{margin-top:1rem;gap:.5rem}
+.hero .btn{font-size:.94rem;padding:.55rem .7rem}
+.top nav{gap:.65rem}
+.top nav a{font-size:.92rem}
+.top nav .nav-resume{display:none}
+.card-body{padding:1.15rem}
+}
+</style></head>
 <body>
 <header class="top">
   <a class="brand" href="index.html">Foster Sicotte</a>
@@ -26,39 +49,81 @@
 <section class="hero">
   <img class="photo" src="images/foster.jpg" alt="Foster Sicotte" onerror="this.remove()">
   <div>
-    <p class="hello">Foster Sicotte, senior data analyst</p>
-    <h1>Hi, I'm Foster. I build the numbers leadership teams plan around.</h1>
-    <p class="sub">Six years of forecasting, experimentation, and SQL, most of it for consumer brands. Finishing a master's in analytics at Georgia Tech.</p>
-    <p class="cta"><a class="btn" href="#projects">See the projects</a><a class="btn ghost" href="resume.pdf">Resume</a></p>
+    <p class="hello">Foster Sicotte &nbsp; / &nbsp; Boulder, CO</p>
+    <h1>Senior Data Analyst</h1>
+    <p class="sub">I build dashboards, forecast revenue and help teams decide where to spend their next dollar. In six years working with consumer brands, I’ve also managed the budgets behind those decisions.</p>
+    <p class="cta"><a class="btn" href="#projects">View my work</a><a class="btn ghost" href="resume.pdf">Résumé</a><a class="btn ghost" href="mailto:foster.sicotte@gmail.com">Email me</a></p>
   </div>
 </section>
 
-<section class="section" id="what">
-  <h2>What I do</h2>
-  <div class="dos"><div class="do"><span class="ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4-4 3 2 3-4"/><path d="M13 11l8-6" stroke-dasharray="2 2.5"/><path d="M13 11l8 3" stroke-dasharray="2 2.5"/><path d="M13 11l8-1.5"/><path d="M3 21h18"/></svg></span><h3>Forecasting</h3><p>Revenue forecasts that come with a range and a track record, so a team knows how much to trust them.</p><a href="peakweek.html">See Peakweek</a></div><div class="do"><span class="ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19c5 0 6.5-6 9.5-6s4.5 6 9.5 6" stroke-dasharray="2 2.5"/><path d="M9 19c2.5 0 3-14 5.5-14s3 14 5.5 14"/><path d="M2 21.5h20"/></svg></span><h3>Bayesian modeling</h3><p>Hierarchical models for small, noisy samples, where the question is how much to believe the data you have.</p><a href="rockies.html">See the Rockies model</a></div><div class="do"><span class="ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h5"/><path d="M8 12c4 0 4-6 8-6h3"/><path d="M8 12c4 0 4 6 8 6h3"/><circle cx="20.5" cy="6" r="1.5"/><circle cx="20.5" cy="18" r="1.5"/></svg></span><h3>Experimentation</h3><p>A/B, creative, and incrementality tests that decide where the budget goes next.</p><a href="ga4-funnel.html">See a test design</a></div><div class="do"><span class="ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><h3>SQL and data modeling</h3><p>Cohort retention, lifetime value, and acquisition cost models, written in SQL and dbt.</p><a href="dbt.html">See the dbt project</a></div><div class="do"><span class="ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M7.5 16.5v-4"/><path d="M12 16.5v-8"/><path d="M16.5 16.5v-6"/></svg></span><h3>Dashboards and reporting</h3><p>Self-service dashboards in Looker and Tableau, with automated and validated pipelines behind them.</p><a href="#experience">See the work</a></div><div class="do"><span class="ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/><circle cx="12" cy="20.5" r="1.8"/><path d="M9.8 9.9L5.9 6.8"/><path d="M14.2 9.9l3.9-3.1"/><path d="M12 15v3.7"/></svg></span><h3>AI automation</h3><p>Multi-agent systems that do the repeatable analysis, with testing built in before anyone trusts them.</p><a href="agent-swarm.html">See the agent swarm</a></div></div>
+<section class="impact" aria-label="Selected work at The Maze Group">
+<div><strong>Under an hour</strong>Time to produce client reports after I automated a process that took one to three days.</div>
+<div><strong>3–5 clients at a time</strong>I worked directly with executives on forecasts, budget decisions and performance reviews.</div>
+<div><strong>2× peak-season revenue</strong>Year over year on an account where I managed acquisition. New customers grew about 60%.</div>
 </section>
-
 <section class="section" id="projects">
-  <h2>Projects</h2>
-  <div class="cards"><a class="card" href="peakweek.html">
-  <div class="thumb"><img src="images/thumbs/peakweek.jpg" alt="Forecast line with a shaded range and a spike on Black Friday" width="1200" height="675" loading="lazy"></div>
-  <div class="card-body">
-  <h3>Peakweek</h3>
-  <p class="card-what">Black Friday revenue forecasting for DTC brands.</p>
-  <p class="card-result">On held-out test data, daily error was 19% and 90% of days landed inside the 80% range.</p>
-  <p class="chips"><span>Bayesian forecasting</span><span>Time series</span><span>PyMC</span><span>Postgres</span></p>
-  <span class="card-link">Read the case study</span>
-  </div>
-</a><a class="card" href="ga4-funnel.html">
+<h2>Selected projects</h2>
+<div class="cards"><a class="card" href="ga4-funnel.html">
   <div class="thumb"><img src="images/thumbs/ga4-funnel.jpg" alt="Funnel from 267,116 visitors down to 4,365 buyers" width="1200" height="675" loading="lazy"></div>
   <div class="card-body">
-  <h3>Where does the store lose customers?</h3>
-  <p class="card-what">A funnel analysis of real Google Merchandise Store data in BigQuery, ending in an A/B test design.</p>
-  <p class="card-result">84% of product viewers never start checkout. Fixing a tenth of that is worth about $36,000 a quarter, and the test takes four weeks.</p>
+  <h3>Where do shoppers drop out?</h3>
+  <p class="card-what">I used SQL in BigQuery to check a Google Analytics funnel against 4,419 actual buyers.</p>
+  <p class="card-result">One missing event excluded a third of buyers. I rebuilt the funnel and designed a four-week test for the product page.</p>
   <p class="chips"><span>SQL</span><span>BigQuery</span><span>GA4</span><span>Funnel analysis</span><span>A/B test design</span></p>
   <span class="card-link">Read the case study</span>
   </div>
-</a><a class="card" href="fourth-down.html">
+</a><a class="card" href="dbt.html">
+  <div class="thumb"><img src="images/thumbs/dbt.jpg" alt="Diagram of tables flowing from raw to staging to marts" width="1200" height="675" loading="lazy"></div>
+  <div class="card-body">
+  <h3>Subscription reporting in SQL and dbt</h3>
+  <p class="card-what">I modeled retention, churn and customer value for a simulated subscription business.</p>
+  <p class="card-result">Five source tables feed 13 models. I added 35 checks, including a test for orders without a matching customer.</p>
+  <p class="chips"><span>dbt</span><span>SQL</span><span>Cohort retention</span><span>Data testing</span><span>DuckDB</span><span>Snowflake</span></p>
+  <span class="card-link">Read the case study</span>
+  </div>
+</a><a class="card" href="peakweek.html">
+  <div class="thumb"><img src="images/thumbs/peakweek.jpg" alt="Forecast line with a shaded range and a spike on Black Friday" width="1200" height="675" loading="lazy"></div>
+  <div class="card-body">
+  <h3>Black Friday revenue planner</h3>
+  <p class="card-what">Change the advertising budget and see how the revenue forecast moves for a simulated brand.</p>
+  <p class="card-result">Cutting the Meta budget in half lowered the median forecast by just 3%. I’d test that assumption before changing spend.</p>
+  <p class="chips"><span>Bayesian forecasting</span><span>Time series</span><span>PyMC</span><span>Postgres</span></p>
+  <span class="card-link">Read the case study</span>
+  </div>
+</a></div>
+<p class="more-link"><a href="#more">Explore 10 more projects ↓</a></p>
+</section>
+<section class="section" id="experience">
+  <h2>Experience</h2>
+  <div class="role">
+    <div class="role-head"><h3>Senior Data Analyst, The Maze Group</h3><span class="when">Aug 2021 to Jun 2026</span></div>
+    <p class="section-note">I built reporting pipelines with SQL, Python and dbt, and delivered self-service dashboards in Looker.</p>
+    <ul class="outcomes">
+      <li><strong>Led analytics due diligence on Blackstone's acquisitions of Spanx and Supergoop!</strong> I modeled acquisition cost, lifetime value, retention, and attribution to test the growth assumptions and surface investment risk.</li>
+      <li><strong>Peak-season revenue doubled year over year</strong> on my largest account, where I managed new customer acquisition. New customers grew about 60%.</li>
+      <li><strong>Turned a secondary product into a best seller.</strong> Creative testing and a switch to creator-made ads took it past 100% growth.</li>
+      <li><strong>Cut client reporting from one to three days to under an hour</strong> with automated pipelines and self-service dashboards.</li>
+      <li><strong>Owned monthly and quarterly budget allocation</strong> across Google, Meta, and TikTok, and forecast Black Friday revenue for clients every year.</li>
+    </ul>
+    <h4 class="brands-h">Selected brands I worked with there</h4>
+    <ul class="brands"><li>Spanx</li><li>Supergoop!</li><li>SKIMS</li><li>Dollar Shave Club</li><li>MeUndies</li><li>Wahoo Fitness</li><li>Trupanion</li><li>GNC</li><li>European Wax Center</li><li>Coty</li><li>Crown Affair</li><li>Recess</li><li class="more-b">and others</li></ul>
+  </div>
+  <div class="role">
+    <div class="role-head"><h3>Marketing Analyst, PIN Business Network</h3><span class="when">Feb 2020 to Aug 2021</span></div>
+    <p>Owned analytics and performance reporting for more than 15 clients, and ran their paid media buying end to end.</p>
+  </div>
+  <div class="role">
+    <div class="role-head"><h3>Education</h3></div>
+    <ul class="edu">
+      <li><span><strong>M.S. Data Analytics</strong>, Georgia Institute of Technology</span><span class="when">Expected May 2027</span></li>
+      <li><span><strong>B.A. Economics</strong>, University of Colorado, Boulder</span><span class="when">May 2019</span></li>
+    </ul>
+  </div>
+  <p class="cta"><a class="btn solid" href="resume.pdf">Download the full resume</a></p>
+</section>
+
+<section class="section" id="more"><h2>More projects</h2>
+<div class="cards"><a class="card" href="fourth-down.html">
   <div class="thumb"><img src="images/thumbs/fourth-down.jpg" alt="Grid showing the best fourth down call by field position and yards to go" width="1200" height="675" loading="lazy"></div>
   <div class="card-body">
   <h3>Fourth down calculator</h3>
@@ -112,21 +177,12 @@
   <p class="chips"><span>Ridge and lasso</span><span>Random forest</span><span>Gradient boosting</span><span>SHAP</span><span>SQL</span><span>D3</span></p>
   <span class="card-link">Read the case study</span>
   </div>
-</a><a class="card" href="dbt.html">
-  <div class="thumb"><img src="images/thumbs/dbt.jpg" alt="Diagram of tables flowing from raw to staging to marts" width="1200" height="675" loading="lazy"></div>
-  <div class="card-body">
-  <h3>Subscription analytics in dbt</h3>
-  <p class="card-what">Retention, churn, and channel value for a subscription brand, built as tested SQL models.</p>
-  <p class="card-result">13 models and 35 passing checks turn five raw tables into retention, churn, and channel tables a team can trust.</p>
-  <p class="chips"><span>dbt</span><span>SQL</span><span>Cohort retention</span><span>Data testing</span><span>DuckDB</span><span>Snowflake</span></p>
-  <span class="card-link">Read the case study</span>
-  </div>
 </a><a class="card" href="agent-swarm.html">
   <div class="thumb"><img src="images/thumbs/agent-swarm.jpg" alt="A lead agent connected to seven specialists, with a tracking check verdict of pause" width="1200" height="675" loading="lazy"></div>
   <div class="card-body">
   <h3>Marketing agent swarm</h3>
   <p class="card-what">AI agents that audit paid media accounts and know when to stop.</p>
-  <p class="card-result">Caught a tracking bug that double-counted every sale, and paused before anyone acted on the numbers.</p>
+  <p class="card-result">In a simulated audit, the agents caught a planted tracking error and paused bid recommendations.</p>
   <p class="chips"><span>AI agents</span><span>Evaluation design</span><span>Paid media</span><span>Claude Code</span></p>
   <span class="card-link">Read the case study</span>
   </div>
@@ -144,7 +200,7 @@
   <div class="card-body">
   <h3>Review sentiment pipeline</h3>
   <p class="card-what">Turning thousands of product reviews into sentiment, themes, and ad copy angles.</p>
-  <p class="card-result">Checked against star ratings, the sentiment labels were right 62% of the time. I show which reviews it gets wrong.</p>
+  <p class="card-result">Checked against star ratings, the sentiment labels agreed 62% of the time. I show which reviews it gets wrong.</p>
   <p class="chips"><span>Text analysis</span><span>TF-IDF</span><span>Topic modeling</span><span>Python</span><span>SQL</span></p>
   <span class="card-link">Read the case study</span>
   </div>
@@ -157,38 +213,7 @@
   <p class="chips"><span>Monte Carlo simulation</span><span>Probability</span><span>Python</span></p>
   <span class="card-link">Read the case study</span>
   </div>
-</a></div>
-</section>
-
-<section class="section" id="experience">
-  <h2>Experience</h2>
-  <div class="role">
-    <div class="role-head"><h3>Senior Data Analyst, The Maze Group</h3><span class="when">Aug 2021 to Jun 2026</span></div>
-    <p class="section-note">Embedded with DTC brands as both analyst and media buyer, three to five accounts at a time.</p>
-    <ul class="outcomes">
-      <li><strong>Led analytics due diligence on Blackstone's acquisitions of Spanx and Supergoop!</strong> I modeled acquisition cost, lifetime value, retention, and attribution to test the growth assumptions and surface investment risk.</li>
-      <li><strong>Doubled Black Friday revenue year over year</strong> on my largest account, where I owned new customer acquisition. New customers grew about 60%.</li>
-      <li><strong>Turned a secondary product into a best seller.</strong> Creative testing and a switch to creator-made ads took it past 100% growth.</li>
-      <li><strong>Cut client reporting from one to three days to under an hour</strong> with automated pipelines and self-service dashboards.</li>
-      <li><strong>Owned monthly and quarterly budget allocation</strong> across Google, Meta, and TikTok, and forecast Black Friday revenue for clients every year.</li>
-    </ul>
-    <h4 class="brands-h">Selected brands I worked with there</h4>
-    <ul class="brands"><li>Spanx</li><li>Supergoop!</li><li>SKIMS</li><li>Dollar Shave Club</li><li>MeUndies</li><li>Wahoo Fitness</li><li>Trupanion</li><li>GNC</li><li>European Wax Center</li><li>Coty</li><li>Crown Affair</li><li>Recess</li><li class="more-b">and a dozen more</li></ul>
-  </div>
-  <div class="role">
-    <div class="role-head"><h3>Marketing Analyst, PIN Business Network</h3><span class="when">Feb 2020 to Aug 2021</span></div>
-    <p>Owned analytics and performance reporting for more than 15 clients, and ran their paid media buying end to end.</p>
-  </div>
-  <div class="role">
-    <div class="role-head"><h3>Education</h3></div>
-    <ul class="edu">
-      <li><span><strong>M.S. Data Analytics</strong>, Georgia Institute of Technology</span><span class="when">Expected May 2027</span></li>
-      <li><span><strong>B.A. Economics</strong>, University of Colorado, Boulder</span><span class="when">May 2019</span></li>
-    </ul>
-  </div>
-  <p class="cta"><a class="btn solid" href="resume.pdf">Download the full resume</a></p>
-</section>
-
+</a></div></section>
 <section class="section" id="about">
   <h2>About</h2>
   <p>I'm a senior data analyst based in Boulder. I studied economics at CU Boulder and I'm finishing a master's in analytics at Georgia Tech in May 2027, where most of my coursework has been Bayesian statistics, simulation, and visual analytics.</p>
